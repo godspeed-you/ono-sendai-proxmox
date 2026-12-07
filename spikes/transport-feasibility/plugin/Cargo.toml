@@ -1,0 +1,19 @@
+[package]
+name = "spike-plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pvespike"
+path = "src/main.rs"
+
+[dependencies]
+spike-common = { path = "../common" }
+ono-kuang-sdk.workspace = true
+ono-kuang-protocol.workspace = true
+ono-value.workspace = true
+serde_json.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true

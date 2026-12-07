@@ -1,0 +1,13 @@
+$ cargo test -p spike-common   (2026-12-07T17:20:53Z, native x86_64, toolchain 1.95)
+running 8 tests
+test tests::allowlist_is_exact ... ok
+test tests::only_get_is_allowed ... ok
+test tests::both_framings_normalize_identically ... ok
+test tests::malformed_answers_are_errors_not_empty_results ... ok
+test tests::pvesh_argv_has_no_shell ... ok
+test tests::request_is_a_get_to_the_api_prefix ... ok
+test tests::token_is_strict_and_redacted ... ok
+test tests::response_bounds ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

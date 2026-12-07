@@ -1,0 +1,28 @@
+# DISPOSABLE SPIKE manifest — https-api backend, T2 wasm-component. @WORK@ is substituted.
+format: kuang-package/1
+package:
+  id: io.github.godspeed-you.pvespike
+  name: pvespike
+  version: 0.0.0
+  description: Transport feasibility spike (https-api). Not a product package.
+  publisher: io.github.godspeed-you
+  license: Apache-2.0
+compatibility:
+  kuang_api: ">=11.2 <12"
+  ono_language: ">=0.2"
+  platforms: [linux-amd64]
+runtime:
+  kind: wasm-component
+  entry: runtime/pvespike.wasm
+  memory_max: 64MiB
+  cpu_budget: interactive
+  startup: lazy
+roles: [provider]
+capabilities:
+  optional:
+    - network.connect:
+        hosts: [localhost]
+    - filesystem.read:
+        paths: ["@WORK@/creds/*"]
+network:
+  outbound: brokered

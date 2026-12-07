@@ -1,0 +1,20 @@
+# DISPOSABLE FEASIBILITY SPIKE — not production code, not part of any release.
+# See README.md. Production crates must not depend on anything in `spikes/`.
+[workspace]
+resolver = "2"
+members = ["common", "plugin"]
+
+[workspace.package]
+version = "0.0.0-spike"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Core pinned by immutable commit: tag v0.8.0 = f31bd7a95e224b3670977c7b2374c21736ff68e9.
+ono-kuang-sdk = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+ono-kuang-protocol = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+ono-value = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+serde_json = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = { version = "1", features = ["std"] }

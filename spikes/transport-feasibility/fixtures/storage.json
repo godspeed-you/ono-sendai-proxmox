@@ -1,0 +1,2 @@
+[{"storage":"local","type":"dir","path":"/var/lib/vz","content":"iso,vztmpl,backup","digest":"0"},
+{"storage":"nfs-backup","type":"nfs","server":"192.0.2.50","export":"/srv/backup","path":"/mnt/pve/nfs-backup","content":"backup","digest":"0"}]
