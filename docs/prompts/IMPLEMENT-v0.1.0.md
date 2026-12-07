@@ -2,7 +2,7 @@
 
 You are the implementation agent for Ono-Sendai Proxmox. Implement only v0.1.0 in this repository, as a product increment, not a prototype and not an independent shell.
 
-**Preconditions — do not start Phase B unless all hold:** the owner has approved and frozen `docs/specs/v0.1.0-foundation/SPEC.md` and `ACCEPTANCE.md` (STATE records the freeze and SHA-256); the spec status line no longer says "not frozen". If not, stop after reading and report.
+**Preconditions — do not start Phase B unless all hold:** the owner has approved and frozen `docs/specs/v0.1.0-foundation/SPEC.md` and `ACCEPTANCE.md`: `docs/specs/v0.1.0-foundation/FREEZE.md` exists and `sha256sum -c FREEZE.sha256` passes (the frozen files keep their original "not frozen" status line on purpose; FREEZE.md supersedes it). If not, stop after reading and report.
 
 ## Fixed decisions (do not reopen)
 

@@ -1,12 +1,14 @@
 # State
 
-Date: 2026-12-07. Phase: **final specification reconciliation complete**. v0.1.0 specification is a final candidate awaiting the owner's freeze; it is **not frozen**. No production code, product package, tag, release branch, issue or milestone exists. All acceptance gates are NOT RUN.
+Date: 2026-12-07. Phase: **v0.1.0 specification FROZEN** (owner authorization 2026-12-07); production implementation authorized on the development baseline; public release not authorized.
+
+**Freeze:** `docs/specs/v0.1.0-foundation/SPEC.md` (sha256 `dec102eb60cea9896658fc4769bf6d7fa7aa53c046c2d8ddf8fa4659410d956d`) and `ACCEPTANCE.md` (sha256 `3e85940f42cbedf0a8cb6c4e9073cc34154ac7294a204463105532917d4ca627`) frozen at revision `4558756de95b20c1e8ac47f0fd75aeaafe4c94d3`; record and checksums in `docs/specs/v0.1.0-foundation/FREEZE.md` / `FREEZE.sha256`. v0.2.0 not frozen. No production code, product package, tag, release branch, issue or milestone exists. All acceptance gates are NOT RUN.
 
 Verdicts ([final readiness review](reviews/2026-12-07-final-specification-readiness.md)):
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| Specification | complete final candidate; freeze recommended | BLOCKED (core C-08) |
+| Specification | **frozen** at `4558756` | BLOCKED (core C-08) |
 | Development readiness | ready after owner freeze | not ready |
 | Implementation conformance | not demonstrated | not demonstrated |
 | Integration readiness | not ready (no implementation, lab not provisioned, O-10) | not ready |
@@ -34,7 +36,7 @@ Verdicts ([final readiness review](reviews/2026-12-07-final-specification-readin
 | D-09 | Package identity | Decided (ADR-0014) |
 | D-10 | Security reporting | **Decided 2026-12-07:** private vulnerability reporting is a prerequisite of the first public release (F-G15); not enabled yet; settings changed only by the owner |
 | D-11 | Backend scope | **Decided 2026-12-07:** strategy B — v0.1.0 `https-api` only; local/remote `pvesh` deferred without version; never implicit fallback (ADR-0016) |
-| FREEZE-0.1 | Freeze v0.1.0 SPEC and ACCEPTANCE | **Open — owner** |
+| FREEZE-0.1 | Freeze v0.1.0 SPEC and ACCEPTANCE | **Decided 2026-12-07:** frozen at `4558756` (FREEZE.md); implementation authorized; public release not authorized |
 | SEC-TRIAGE | Core scope-enforcement findings: filing, disclosure, v0.9.0 impact, history of this repository | **Open — owner** |
 | RELEASE-BASELINE | Stable core for public release | Open — later |
 
