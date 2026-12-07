@@ -1,0 +1,412 @@
+# GENERATED from crates/ono-proxmox-plugin/src/contributions.rs — do not edit by hand.
+# Regenerate: UPDATE_CONTRIBUTIONS=1 cargo test -p ono-proxmox-plugin on_disk
+schemas:
+  - id: io.github.godspeed-you.proxmox.cluster/1
+    name: PveCluster
+    summary: "The Proxmox VE administrative domain of one instance: version, cluster mode and what this token can see (read-only)."
+    identity: []
+    fields:
+      instance:
+        type: "string"
+        required: true
+        doc: "Configured instance id."
+      native_kind:
+        type: "enum<cluster|node|qemu|lxc|storage>"
+        required: true
+        doc: "PVE object kind."
+      locator:
+        type: "string"
+        required: true
+        doc: "Scoped native locator, e.g. `qemu/100`. Reusable: equal locators in two reads are not proof of the same object."
+      backend:
+        type: "enum<https-api|local-pvesh|remote-pvesh>"
+        required: true
+        doc: "Transport that produced the record; always `https-api` in v0.1.0."
+      source_route:
+        type: "string"
+        required: true
+        doc: "API route template the record came from."
+      observed_at:
+        type: "timestamp"
+        required: true
+        doc: "Local acquisition time (clock.read), not a remote event time."
+      coverage:
+        type: "enum<visible-to-credential|partial>"
+        required: true
+        doc: "`visible-to-credential`: complete for what this token may see; `partial`: rows were omitted. Never complete for the whole system."
+      identity_assurance:
+        type: "enum<locator-only|verified-incarnation>"
+        required: true
+        doc: "`locator-only` in v0.1.0: no lifetime identity is claimed."
+      diagnostics:
+        type: "list<string>"
+        nullable: true
+        doc: "Sanitized notes about fields reported as null."
+      mode:
+        type: "enum<standalone|cluster|unknown>"
+        required: true
+        doc: "From `/cluster/status`; `unknown` when it was denied."
+      cluster_name:
+        type: "string"
+        nullable: true
+        doc: "`cluster` entry `name`."
+      quorate:
+        type: "bool"
+        nullable: true
+        doc: "`cluster` entry `quorate`."
+      nodes_in_cluster:
+        type: "int"
+        nullable: true
+        doc: "`cluster` entry `nodes`."
+      cluster_status_access:
+        type: "enum<granted|denied>"
+        required: true
+        doc: "Whether `/cluster/status` was readable (needs Sys.Audit on /)."
+      pve_version:
+        type: "string"
+        required: true
+        doc: "`/version` `version`."
+      pve_release:
+        type: "string"
+        nullable: true
+        doc: "`/version` `release`."
+      nodes_visible:
+        type: "int"
+        required: true
+        doc: "Valid node rows visible to this token."
+      vms_visible:
+        type: "int"
+        required: true
+        doc: "Valid QEMU rows visible to this token."
+      containers_visible:
+        type: "int"
+        required: true
+        doc: "Valid LXC rows visible to this token."
+      storages_visible:
+        type: "int"
+        required: true
+        doc: "Valid storage view rows visible to this token."
+  - id: io.github.godspeed-you.proxmox.node/1
+    name: PveNode
+    summary: "Proxmox VE nodes visible to the instance token (read-only)."
+    identity: []
+    fields:
+      instance:
+        type: "string"
+        required: true
+        doc: "Configured instance id."
+      native_kind:
+        type: "enum<cluster|node|qemu|lxc|storage>"
+        required: true
+        doc: "PVE object kind."
+      locator:
+        type: "string"
+        required: true
+        doc: "Scoped native locator, e.g. `qemu/100`. Reusable: equal locators in two reads are not proof of the same object."
+      backend:
+        type: "enum<https-api|local-pvesh|remote-pvesh>"
+        required: true
+        doc: "Transport that produced the record; always `https-api` in v0.1.0."
+      source_route:
+        type: "string"
+        required: true
+        doc: "API route template the record came from."
+      observed_at:
+        type: "timestamp"
+        required: true
+        doc: "Local acquisition time (clock.read), not a remote event time."
+      coverage:
+        type: "enum<visible-to-credential|partial>"
+        required: true
+        doc: "`visible-to-credential`: complete for what this token may see; `partial`: rows were omitted. Never complete for the whole system."
+      identity_assurance:
+        type: "enum<locator-only|verified-incarnation>"
+        required: true
+        doc: "`locator-only` in v0.1.0: no lifetime identity is claimed."
+      diagnostics:
+        type: "list<string>"
+        nullable: true
+        doc: "Sanitized notes about fields reported as null."
+      node:
+        type: "string"
+        required: true
+        doc: "Node name."
+      status:
+        type: "string"
+        nullable: true
+        doc: "Native status, e.g. `online`."
+      cpu_usage:
+        type: "percent"
+        nullable: true
+        doc: "Derived: PVE `cpu` fraction x 100."
+      cpu_count:
+        type: "int"
+        nullable: true
+        doc: "`maxcpu`."
+      memory_used:
+        type: "bytesize"
+        nullable: true
+        doc: "`mem`."
+      memory_total:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxmem`."
+      uptime:
+        type: "duration"
+        nullable: true
+        doc: "`uptime` seconds."
+  - id: io.github.godspeed-you.proxmox.vm/1
+    name: PveVm
+    summary: "QEMU guests visible to the instance token; VMIDs are reusable locators (read-only)."
+    identity: []
+    fields:
+      instance:
+        type: "string"
+        required: true
+        doc: "Configured instance id."
+      native_kind:
+        type: "enum<cluster|node|qemu|lxc|storage>"
+        required: true
+        doc: "PVE object kind."
+      locator:
+        type: "string"
+        required: true
+        doc: "Scoped native locator, e.g. `qemu/100`. Reusable: equal locators in two reads are not proof of the same object."
+      backend:
+        type: "enum<https-api|local-pvesh|remote-pvesh>"
+        required: true
+        doc: "Transport that produced the record; always `https-api` in v0.1.0."
+      source_route:
+        type: "string"
+        required: true
+        doc: "API route template the record came from."
+      observed_at:
+        type: "timestamp"
+        required: true
+        doc: "Local acquisition time (clock.read), not a remote event time."
+      coverage:
+        type: "enum<visible-to-credential|partial>"
+        required: true
+        doc: "`visible-to-credential`: complete for what this token may see; `partial`: rows were omitted. Never complete for the whole system."
+      identity_assurance:
+        type: "enum<locator-only|verified-incarnation>"
+        required: true
+        doc: "`locator-only` in v0.1.0: no lifetime identity is claimed."
+      diagnostics:
+        type: "list<string>"
+        nullable: true
+        doc: "Sanitized notes about fields reported as null."
+      vmid:
+        type: "int"
+        required: true
+        doc: "VMID (reusable locator, not identity)."
+      node:
+        type: "string"
+        required: true
+        doc: "Placement node, not identity."
+      name:
+        type: "string"
+        nullable: true
+        doc: "Guest name (untrusted text)."
+      status:
+        type: "string"
+        nullable: true
+        doc: "Native status, e.g. `running`."
+      template:
+        type: "bool"
+        nullable: true
+        doc: "Template flag."
+      cpu_usage:
+        type: "percent"
+        nullable: true
+        doc: "Derived: PVE `cpu` fraction x 100."
+      cpu_limit:
+        type: "int"
+        nullable: true
+        doc: "`maxcpu` (configured vCPUs)."
+      memory_used:
+        type: "bytesize"
+        nullable: true
+        doc: "`mem`."
+      memory_limit:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxmem`."
+      disk_limit:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxdisk`."
+      uptime:
+        type: "duration"
+        nullable: true
+        doc: "`uptime` seconds."
+      tags:
+        type: "list<string>"
+        nullable: true
+        doc: "`tags` split on `;` (untrusted text)."
+  - id: io.github.godspeed-you.proxmox.container/1
+    name: PveContainer
+    summary: "LXC containers visible to the instance token; VMIDs are reusable locators (read-only)."
+    identity: []
+    fields:
+      instance:
+        type: "string"
+        required: true
+        doc: "Configured instance id."
+      native_kind:
+        type: "enum<cluster|node|qemu|lxc|storage>"
+        required: true
+        doc: "PVE object kind."
+      locator:
+        type: "string"
+        required: true
+        doc: "Scoped native locator, e.g. `qemu/100`. Reusable: equal locators in two reads are not proof of the same object."
+      backend:
+        type: "enum<https-api|local-pvesh|remote-pvesh>"
+        required: true
+        doc: "Transport that produced the record; always `https-api` in v0.1.0."
+      source_route:
+        type: "string"
+        required: true
+        doc: "API route template the record came from."
+      observed_at:
+        type: "timestamp"
+        required: true
+        doc: "Local acquisition time (clock.read), not a remote event time."
+      coverage:
+        type: "enum<visible-to-credential|partial>"
+        required: true
+        doc: "`visible-to-credential`: complete for what this token may see; `partial`: rows were omitted. Never complete for the whole system."
+      identity_assurance:
+        type: "enum<locator-only|verified-incarnation>"
+        required: true
+        doc: "`locator-only` in v0.1.0: no lifetime identity is claimed."
+      diagnostics:
+        type: "list<string>"
+        nullable: true
+        doc: "Sanitized notes about fields reported as null."
+      vmid:
+        type: "int"
+        required: true
+        doc: "VMID (reusable locator, not identity)."
+      node:
+        type: "string"
+        required: true
+        doc: "Placement node, not identity."
+      name:
+        type: "string"
+        nullable: true
+        doc: "Guest name (untrusted text)."
+      status:
+        type: "string"
+        nullable: true
+        doc: "Native status, e.g. `running`."
+      template:
+        type: "bool"
+        nullable: true
+        doc: "Template flag."
+      cpu_usage:
+        type: "percent"
+        nullable: true
+        doc: "Derived: PVE `cpu` fraction x 100."
+      cpu_limit:
+        type: "int"
+        nullable: true
+        doc: "`maxcpu` (configured vCPUs)."
+      memory_used:
+        type: "bytesize"
+        nullable: true
+        doc: "`mem`."
+      memory_limit:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxmem`."
+      disk_limit:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxdisk`."
+      uptime:
+        type: "duration"
+        nullable: true
+        doc: "`uptime` seconds."
+      tags:
+        type: "list<string>"
+        nullable: true
+        doc: "`tags` split on `;` (untrusted text)."
+      disk_used:
+        type: "bytesize"
+        nullable: true
+        doc: "`disk`: LXC root filesystem usage as reported."
+  - id: io.github.godspeed-you.proxmox.storage/1
+    name: PveStorage
+    summary: "Node-scoped storage views visible to the instance token (read-only)."
+    identity: []
+    fields:
+      instance:
+        type: "string"
+        required: true
+        doc: "Configured instance id."
+      native_kind:
+        type: "enum<cluster|node|qemu|lxc|storage>"
+        required: true
+        doc: "PVE object kind."
+      locator:
+        type: "string"
+        required: true
+        doc: "Scoped native locator, e.g. `qemu/100`. Reusable: equal locators in two reads are not proof of the same object."
+      backend:
+        type: "enum<https-api|local-pvesh|remote-pvesh>"
+        required: true
+        doc: "Transport that produced the record; always `https-api` in v0.1.0."
+      source_route:
+        type: "string"
+        required: true
+        doc: "API route template the record came from."
+      observed_at:
+        type: "timestamp"
+        required: true
+        doc: "Local acquisition time (clock.read), not a remote event time."
+      coverage:
+        type: "enum<visible-to-credential|partial>"
+        required: true
+        doc: "`visible-to-credential`: complete for what this token may see; `partial`: rows were omitted. Never complete for the whole system."
+      identity_assurance:
+        type: "enum<locator-only|verified-incarnation>"
+        required: true
+        doc: "`locator-only` in v0.1.0: no lifetime identity is claimed."
+      diagnostics:
+        type: "list<string>"
+        nullable: true
+        doc: "Sanitized notes about fields reported as null."
+      storage:
+        type: "string"
+        required: true
+        doc: "Storage id."
+      node:
+        type: "string"
+        required: true
+        doc: "Node of this storage view."
+      status:
+        type: "string"
+        nullable: true
+        doc: "Native status."
+      plugin_type:
+        type: "string"
+        nullable: true
+        doc: "`plugintype`."
+      shared:
+        type: "bool"
+        nullable: true
+        doc: "`shared`; never used to merge views."
+      content:
+        type: "list<string>"
+        nullable: true
+        doc: "`content` split on `,`."
+      disk_used:
+        type: "bytesize"
+        nullable: true
+        doc: "`disk`."
+      disk_total:
+        type: "bytesize"
+        nullable: true
+        doc: "`maxdisk`."

@@ -1,0 +1,62 @@
+# io.github.godspeed-you.proxmox — Proxmox VE as typed Ono values (read-only, https-api).
+# SPEC v0.1.0 (frozen at 4558756) Appendix B; ADR-0009 (T2), ADR-0021 (files), ADR-0022 (network).
+format: kuang-package/2
+package:
+  id: io.github.godspeed-you.proxmox
+  name: proxmox
+  version: 0.1.0
+  description: Proxmox VE clusters, nodes, guests and storage views as typed Ono values (read-only, PVE REST API).
+  publisher: io.github.godspeed-you
+  license: Apache-2.0
+compatibility:
+  # Development baseline: core v0.8.0 (kuang-host/11.3). Re-pinned at the release baseline (ADR-0017).
+  kuang_api: ">=11.3 <12"
+  ono_language: ">=0.2"
+  platforms: [linux-amd64]
+runtime:
+  kind: wasm-component
+  entry: runtime/proxmox.wasm
+  memory_max: 128MiB
+  cpu_budget: interactive
+  startup: lazy
+  max_concurrent_invocations: 2
+roles: [provider]
+capabilities:
+  optional:
+    # Granted only per endpoint with exact hosts and ports (permission `pve-api`, phase jit).
+    - network.connect
+    - filesystem.read:
+        paths: ["~/.config/ono-proxmox/instances.toml", "~/.config/ono-proxmox/credentials/*", "~/.config/ono-proxmox/ca/*"]
+    - clock.read
+network:
+  outbound: brokered
+contributions:
+  targets: [contributions/targets.yaml]
+  schemas: [contributions/schemas.yaml]
+permissions:
+  profiles:
+    minimal:
+      title: Minimal
+      permissions: []
+    recommended:
+      title: Recommended
+      permissions: [instance-config]
+  requests:
+    - id: instance-config
+      kind: filesystem-read
+      title: Read the Proxmox instance configuration
+      purpose: read ~/.config/ono-proxmox/instances.toml and the per-instance token and CA files, and nothing else on this machine
+      phase: install
+      recommended: true
+      grants:
+        - capability: filesystem.read
+          scope: {paths: ["~/.config/ono-proxmox/instances.toml", "~/.config/ono-proxmox/credentials/*", "~/.config/ono-proxmox/ca/*"]}
+    - id: pve-api
+      kind: external-observe
+      title: Connect to a Proxmox VE API endpoint
+      purpose: send read-only GET requests to the configured endpoint of the selected instance; decided per endpoint, for exactly its host and port
+      phase: jit
+      recommended: false
+      grants:
+        - capability: network.connect
+          scope: runtime-derived

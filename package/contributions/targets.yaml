@@ -1,0 +1,69 @@
+# GENERATED from crates/ono-proxmox-plugin/src/contributions.rs — do not edit by hand.
+# Regenerate: UPDATE_CONTRIBUTIONS=1 cargo test -p ono-proxmox-plugin on_disk
+targets:
+  - name: pve-cluster
+    schema: io.github.godspeed-you.proxmox.cluster/1
+    summary: "The Proxmox VE administrative domain of one instance: version, cluster mode and what this token can see (read-only)."
+    identity_doc: "No identity is declared: records are values, not places (ADR-0020). `instance`, `native_kind` and `locator` locate an object within one read; VMIDs and names are reused by Proxmox, so equal locators in two reads are not proof of the same object."
+    answer: bounded
+    options:
+      - name: instance
+        type: string
+        doc: "Configured instance id. Required when more than one instance is configured."
+  - name: pve-node
+    schema: io.github.godspeed-you.proxmox.node/1
+    summary: "Proxmox VE nodes visible to the instance token (read-only)."
+    identity_doc: "No identity is declared: records are values, not places (ADR-0020). `instance`, `native_kind` and `locator` locate an object within one read; VMIDs and names are reused by Proxmox, so equal locators in two reads are not proof of the same object."
+    answer: bounded
+    options:
+      - name: instance
+        type: string
+        doc: "Configured instance id. Required when more than one instance is configured."
+      - name: node
+        type: string
+        doc: "Only objects on this node (exact match)."
+  - name: pve-vm
+    schema: io.github.godspeed-you.proxmox.vm/1
+    summary: "QEMU guests visible to the instance token; VMIDs are reusable locators (read-only)."
+    identity_doc: "No identity is declared: records are values, not places (ADR-0020). `instance`, `native_kind` and `locator` locate an object within one read; VMIDs and names are reused by Proxmox, so equal locators in two reads are not proof of the same object."
+    answer: bounded
+    options:
+      - name: instance
+        type: string
+        doc: "Configured instance id. Required when more than one instance is configured."
+      - name: node
+        type: string
+        doc: "Only objects on this node (exact match)."
+      - name: vmid
+        type: int
+        doc: "Only the guest with this VMID (exact match; VMIDs are reusable)."
+  - name: pve-container
+    schema: io.github.godspeed-you.proxmox.container/1
+    summary: "LXC containers visible to the instance token; VMIDs are reusable locators (read-only)."
+    identity_doc: "No identity is declared: records are values, not places (ADR-0020). `instance`, `native_kind` and `locator` locate an object within one read; VMIDs and names are reused by Proxmox, so equal locators in two reads are not proof of the same object."
+    answer: bounded
+    options:
+      - name: instance
+        type: string
+        doc: "Configured instance id. Required when more than one instance is configured."
+      - name: node
+        type: string
+        doc: "Only objects on this node (exact match)."
+      - name: vmid
+        type: int
+        doc: "Only the guest with this VMID (exact match; VMIDs are reusable)."
+  - name: pve-storage
+    schema: io.github.godspeed-you.proxmox.storage/1
+    summary: "Node-scoped storage views visible to the instance token (read-only)."
+    identity_doc: "No identity is declared: records are values, not places (ADR-0020). `instance`, `native_kind` and `locator` locate an object within one read; VMIDs and names are reused by Proxmox, so equal locators in two reads are not proof of the same object."
+    answer: bounded
+    options:
+      - name: instance
+        type: string
+        doc: "Configured instance id. Required when more than one instance is configured."
+      - name: node
+        type: string
+        doc: "Only objects on this node (exact match)."
+      - name: storage
+        type: string
+        doc: "Only this storage id (exact match)."

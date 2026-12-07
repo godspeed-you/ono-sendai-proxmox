@@ -1,0 +1,26 @@
+[package]
+name = "ono-proxmox-plugin"
+description = "The KUANG/11 wasm-component of io.github.godspeed-you.proxmox: target providers over the https-api backend."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "proxmox"
+path = "src/main.rs"
+
+[dependencies]
+ono-provider-proxmox.workspace = true
+ono-proxmox-https.workspace = true
+ono-kuang-sdk.workspace = true
+ono-kuang-protocol.workspace = true
+ono-value.workspace = true
+ono-core.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
+
+[lints]
+workspace = true
