@@ -4,13 +4,15 @@ Only v0.1.0 and v0.2.0 have implementation-ready requirement sets (subject to ba
 
 | Release | Outcome | Prerequisite | Scope boundary |
 |---|---|---|---|
-| 0.1.0 | Foundation and typed inventory | Compatible host/SDK and safe transport | Read-only cluster, nodes, VM, CT, storage |
+| 0.1.0 | Foundation and typed inventory | Compatible host/SDK and safe transport; owner backend decision (D-11, recommended https-api) | Read-only cluster, nodes, VM, CT, storage |
 | 0.2.0 | Spatial integration | 0.1 accepted; identity/edge ABI verified | Read-only graph, volume refs, bridges, place lifecycle |
 | 0.3.0 | Live and temporal | 0.2 review; generic live/temporal contract | Bounded polling, task feed, gap-aware changes; no full metrics history |
 | 0.4.0 | Infrastructure operations | Task tracking, permissions, preconditions | Start, graceful shutdown, selected reboot and supported config; no generic API write or bulk action |
 | 0.5.0 | Safe change management | 0.4 action evidence; safe plans | Migration, selected snapshots/backups, explicit recover; destructive ops separate opt-in if justified |
 | 0.6.0 | Cross-system integration | Generic identity and remote-link contracts | Linux/SSH links, Kubernetes identity evidence, Ansible inventory data; no implicit execution |
 | 1.0.0 | Production readiness | All declared capabilities independently verified | Version matrix, packaging, upgrade, performance, documentation, threat review |
+
+Backends outside the release plan: `local-pvesh` after core C-01/C-02, `remote-pvesh` after core C-03 ([DEPENDENCIES](DEPENDENCIES.md)); each enters through a reviewed spec amendment, never as a fallback.
 
 ## Review checkpoint after 0.2
 

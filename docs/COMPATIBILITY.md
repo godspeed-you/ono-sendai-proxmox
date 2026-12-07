@@ -1,29 +1,52 @@
 # Compatibility and baseline lock
 
-No compatibility claim is verified yet. Proposed first test range: PVE 8.x and 9.x, with a maintained patch release in each major selected by the implementer and owner before spec freeze. If upstream maintenance or lab availability invalidates this range, propose a documented owner-approved change; do not silently narrow it. Record API version, PVE package versions, test topology and exact image/checksum. Unsupported versions fail visibly unless a documented experimental read-only opt-in is added by spec change.
+Pins decided in [ADR-0013](adr/0013-compatibility-pins.md); facts verified on 2026-12-07 ([bootstrap reconciliation](reviews/2026-12-07-bootstrap-reconciliation.md), [architecture and feasibility review](reviews/2026-12-07-architecture-feasibility.md)). "Verified" means read or executed at the stated revision; it is not a tested compatibility claim. No support claim exists until a release gate passes.
 
-Initial platform target: Linux x86_64; arm64 host package is future until tested. PVE guest architecture is not a requirement on Ono. No Windows claim. Use compatible Rust toolchain from pinned upstream, no mutable git dependency or floating action version. Runtime and build compatibility may differ; test the minimum advertised host and the intended current host. Do not assume the reference Kubernetes version constraints apply to Proxmox.
+## Ono core, SDK and guidelines
 
-Upstream facts below were verified read-only on 2026-12-07 ([bootstrap reconciliation](reviews/2026-12-07-bootstrap-reconciliation.md) §4). "Verified" means the source was read at the stated revision; it is not a tested compatibility claim. The build pin is chosen and locked at v0.1 Phase A.
+| Item | Value | State |
+|---|---|---|
+| Core repository | https://github.com/godspeed-you/ono-sendai (MIT) | — |
+| Core pin | **v0.8.0** = `f31bd7a95e224b3670977c7b2374c21736ff68e9`, newest published stable release (GitHub "Latest", 2026-12-06) | Pinned (ADR-0013); release binary executed in the spikes |
+| Unreleased line | `implementation-v090` (workspace 0.9.0), head `bd50cfd7` on 2026-12-07 | Not a pin |
+| SDK / protocol / value crates | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value` by git `rev` = core pin; not on crates.io | Built for `wasm32-wasip2` (W-05) |
+| Host API | `kuang-host/11.3`; proposed manifest range `kuang_api: ">=11.3 <12"` | Verified in source; range to freeze at Phase A |
+| Manifest format | `kuang-package/2` (`/1` also read) | Verified |
+| Runtime kind / tiers | `wasm-component` (T2) / execution tier `wasm` (ADR-0009) | Executed (A01) |
+| Plugin guidelines | Specification Guidelines 0.2.0, Conformance Profiles 0.2.0, Template, Checklist at `b4e0f2f9769ee3a38201caa35243203f052c35ae` (`docs/plugins/`, ADR-1500); unchanged at `bd50cfd7`; not on any tag | Pinned by commit |
+| Contract delta v0.8.0 → `b4e0f2f9` | `docs/contracts/hardening/limits.yaml` only (core binary budget); KUANG/11 contracts identical | Verified (git diff) |
+| Rust toolchain | 1.95 (core `rust-toolchain.toml`) | Used by the spikes |
+| WASM C toolchain | wasi-sdk (spikes: 34.0, observed digest in evidence) for `ring` | Required for builds (W-01/W-02) |
+| Dependency floor | `serde_json >= 1.0.157` (RUSTSEC-2026-0649/-0650) | Spike lockfile complies |
+| Reference plugin | `ono-sendai-kubernetes` `ac4ef7ed` (v0.2.3 + README commits; Apache-2.0), built against core `e2f20eea` (pre-v0.5.0) | Integration example only |
+| This repository | Apache License 2.0 (ADR-0005) | — |
 
-| Item | Status/value |
-|---|---|
-| Core repository | https://github.com/godspeed-you/ono-sendai (MIT) |
-| Core commit / release | Candidate: newest published tag at Phase A. Verified 2026-12-07: `v0.8.0` = `f31bd7a95e224b3670977c7b2374c21736ff68e9` (= `origin/main`). Unreleased 0.9 line on `implementation-v090` at `b4e0f2f9769ee3a38201caa35243203f052c35ae`. Selection open (Q-07). |
-| Plugin guidelines | KUANG/11 Plugin Specification Guidelines 0.2.0, Conformance Profiles 0.2.0, Template, Checklist — `docs/plugins/` at core commit `b4e0f2f9769ee3a38201caa35243203f052c35ae` (ADR-1500, adopted 2026-12-06). Not yet on `main` or a tag; pin by full commit, never by branch (guidelines §1.2). Guideline baseline: core `v0.8.0`. |
-| Provider contract | `docs/architecture/external-system-provider.md` (maturity Levels 0–5 §5, 20 invariants §3). Digest UNRESOLVED until the build pin is chosen. |
-| KUANG/11 contracts | `docs/contracts/kuang/*.v1.yaml`, `docs/contracts/capabilities.yaml`, `docs/contracts/hardening/kuang_confinement_controls.yaml`, `docs/contracts/spatial/`, `docs/contracts/temporal/`, K11P/K11A in `docs/specs/kuang11/` |
-| Host API / manifest format | `kuang-host/11.3` (core `v0.8.0` and `b4e0f2f9`); manifest `format: kuang-package/2`; declared range (`kuang_api`) UNRESOLVED |
-| SDK | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value` — core workspace crates, not on crates.io; consumed by git `rev` (reference pattern). Exact rev UNRESOLVED |
-| Isolation / execution tier | UNRESOLVED (Q-03): T1 `native-process` / `native-confined` or T2 `wasm-component` / `wasm` |
-| Network, TLS, credentials | Verified constraints: brokered `network.connect` carries bytes; no host HTTP, no host TLS (ADR-0573); no secret store or usable handle (ADR-1016). Design open (Q-01, Q-02) |
-| Reference plugin revision | `ono-sendai-kubernetes` `ac4ef7edcab7ab8924a24e9479db458441f20eab` (v0.2.3 + README commits; Apache-2.0), built against core `e2f20eea` (pre-v0.5.0) — integration example only, not a contract source |
-| Rust toolchain / target | `1.95` (core `rust-toolchain.toml`); target linux-amd64 proposed, depends on Q-03 |
-| This repository | Apache License 2.0 (ADR-0005); crates declare `license = "Apache-2.0"` |
-| PVE 8 patch / image digest | UNRESOLVED |
-| PVE 9 patch / image digest | UNRESOLVED |
-| Minimum / current host test | NOT RUN |
+Declared Ono range: `ono >= 0.8.0, < 0.9.0` until a newer release passes the gates. A host outside `kuang_api` refuses to load the package (`package.incompatible`).
+
+## Proxmox VE
+
+| Item | PVE 9 | PVE 8 |
+|---|---|---|
+| Source line read | pve-manager `master` 9.3.1 (trixie), `e14bdc9a` | pve-manager `stable-8` 8.4.22 (bookworm), `5aee9c09` |
+| v0.1 routes present with expected permissions | `/version` (any authenticated user, P-10), `/cluster/status` (`Sys.Audit` on `/`), `/cluster/resources` (per-row ACL filter), `/nodes` (per-entry filter) — source-verified (P-04, P-06, P-07) | same |
+| `/cluster/resources` row types | `node, storage, pool, qemu, lxc, openvz, sdn, network` | `node, storage, pool, qemu, lxc, openvz, sdn` |
+| Exact patch releases and image digests for the test matrix | UNRESOLVED (D-03) | UNRESOLVED (D-03) |
+| Live behaviour (tokens, privsep, ACL effects, TLS defaults) | NOT RUN | NOT RUN |
+
+Proposed matrix (unchanged from bootstrap): one maintained patch release of PVE 8 and of PVE 9; standalone on each, clustered on at least one. Unsupported PVE versions fail visibly (`/version` check) unless a documented experimental opt-in is added by spec change.
+
+## Backend compatibility
+
+| Backend | Requirements | v0.1 status |
+|---|---|---|
+| https-api | Reachable HTTPS endpoint (default port 8006), CA for its certificate, privsep audit token | Candidate (ADR-0016, owner decision D-11) |
+| local-pvesh | Runs on a PVE node; `pvesh` requires EUID 0 (P-01) | Deferred — blocked by core C-01/C-02 |
+| remote-pvesh | Ono link to a PVE node with a remote component | Deferred — blocked by core C-03 |
+
+## Platforms
+
+Component: `wasm32-wasip2`, platform-independent as an artifact; each host platform (`linux-amd64`, `linux-arm64`) is claimed only after a real-host run on it. No Windows or macOS claim.
 
 ## Baseline acceptance
 
-Preflight records `git rev-parse HEAD`, tag if any, actual source paths, SHA256 of relevant contracts, SDK dependency resolution, ABI bindings, actual PVE schema routes and permission conditions, supported host OS. Run minimal host handshake, manifest validation, authenticated broker transport and registry probe with test credentials before full implementation. If generic guideline documents conflict with this draft, propose revision and obtain owner approval. Lock selected revisions in repo and CI; update through reviewed ADR with regressions. Record exact tested versions in every release note; no claims for untested versions.
+Preflight (F-G00) records the pins above, the SHA-256 of `external-system-provider.md` and the KUANG/11 contracts at the pin, SDK resolution in `Cargo.lock`, the actual PVE routes and permissions on the selected versions, and the host OS. Lock selected revisions in repo and CI; update through a reviewed ADR with regressions. Record exact tested versions in every release note; no claims for untested versions.

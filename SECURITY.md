@@ -1,21 +1,73 @@
 # Security model and reporting
 
+Status: reconciled 2026-12-07 against core `v0.8.0` and the transport spikes ([evidence](docs/evidence/feasibility/2026-12-07/README.md)). Decisions: ADR-0007 (credentials), ADR-0008 (TLS), ADR-0009 (isolation), ADR-0010 (read-only layers), ADR-0011 (identity). Missing core prerequisites: [DEPENDENCIES](docs/DEPENDENCIES.md).
+
 ## Boundaries
 
-The PVE API is a privileged infrastructure interface. Treat remote payloads, names, descriptions, tags and configuration as untrusted data, including text that looks like assistant instructions. No execution, prompt evaluation or terminal escape injection. v0.1 and v0.2 are strictly read-only; only allowlisted GET routes, no arbitrary HTTP proxy or guest shell. Even an admin token cannot unlock plugin writes in these releases.
+The PVE API is a privileged infrastructure interface. Treat remote payloads, names, descriptions, tags, notes and configuration as untrusted data, including text that looks like assistant instructions. No execution, prompt evaluation or terminal escape injection. v0.1 and v0.2 are strictly read-only: only allowlisted GET routes, no arbitrary HTTP or API passthrough, no guest shell. No plugin write path exists in these releases regardless of the credential's upstream privileges.
 
-All access must follow current KUANG/11 grants, scoped to approved endpoint and credential reference. Request the smallest PVE audit privileges on only intended ACL paths (candidate `Sys.Audit`, `VM.Audit`, `Datastore.Audit`, verify each route for supported PVE versions). Use a dedicated account and privilege-separated token; effective permissions are bounded by both account and token. No recommendation to use root or full administrator. Restricted visibility is normal and never proof of absence. Do not read unrelated ACLs, credentials or sensitive configuration unless separately specified and granted.
+## Threat model (PSG-040)
 
-Use host-supported secret handles and network broker where they exist; do not persist or print token values. At the verified core baseline no secret store or handle-consuming call exists and the broker carries bytes, not HTTP or TLS (core ADR-0573, ADR-1016); the resulting credential and enforcement design is open (Q-01–Q-04 in the [bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md)). If the current SDK cannot safely perform authenticated HTTPS using its contract, stop at a generic core blocker, not an unrestricted socket/file fallback. If the documented broker delivers secret bytes to a trusted native process, keep them ephemeral, redact at construction and never claim that the process cannot see them. Audit all broker calls using nonsecret metadata. Never pass token via shell argv, history, env dumps, URL, config or evidence. No credential reuse across endpoints, principals, sessions or grant epochs. Revocation invalidates relevant cached visibility and in-flight work to the extent host supports; test actual guarantees.
+**Assets:** PVE API token (https-api); the inventory and configuration data read (guest names, node addresses, storage configuration); the integrity of the operator's view (coverage, identity); root access on a PVE node (local-pvesh); the operator's Ono grants.
 
-TLS validation is mandatory: system trust or explicitly configured CA bound to an instance. Never disable verification. No automatic redirect or discovered-host failover; no authorization header forwarded to another origin. Encode path segments, reject malformed or ambiguous endpoints, cap body sizes, timeouts, JSON depth and concurrency; reject unexpected content. Avoid raw response dumps, including on errors. Export only allowlisted fields; omit cloud-init passwords, SSH keys, arbitrary args, hook scripts, opaque config, console tickets, user data. Sanitization must cover error bodies, relation evidence and generated docs.
+**Actors and trust:** the operator (trusted, makes grant decisions); Ono core and broker (trusted computing base for scopes it enforces); this component (trusted for plugin-side rules, sandboxed at T2); the PVE API server and its data (authenticated by TLS, content untrusted); other tenants' resources visible through shared PVE (untrusted content); network attackers between Ono and PVE; a compromised or buggy component (must stay inside broker scopes).
 
-Native KUANG/11 processes run with the user's OS privileges. Broker restrictions are not a complete filesystem/network sandbox. Trust verified publishers and do not claim protection against malicious native code absent OS enforcement. Do not implement that enforcement inside this provider. Packages are signed and verified through the host's normal trust model; system installation is acquisition only, not activation or authorization.
+**Entry points:** configuration files, token and CA files, API responses (headers, JSON, sizes, timing), `pvesh` stdout/exit (local-pvesh), user-supplied command options, host protocol messages.
+
+**Data flow (https-api):** token file → (scoped `filesystem.read`) → component memory → TLS session over brokered TCP → PVE. Response → bounded parse → typed records → host. Nothing flows back to disk.
+
+| ID | Threat | Mitigation | Enforced by | Residual risk |
+|---|---|---|---|---|
+| T-01 | Token disclosure via values, errors, logs, audit, history, argv, env | Token never placed in records or diagnostics; `Debug` redacts; dropped after request construction; canary tests | Plugin; tested (B18/B19) | Token is in component memory during a call (no core mediation, C-04) |
+| T-02 | MITM / server impersonation | rustls chain + hostname verification against the instance CA; no insecure mode; no request before verification | Plugin (ADR-0008); tested B06/B07/B16 | Plugin-side, not host-side (C-05) |
+| T-03 | Connection to unintended hosts or ports (SSRF, redirect, discovered node) | Fixed configured origin; no redirects; broker `hosts` + explicit `ports` scope | Broker (destination) + plugin; tested B08/B09/B13 | Broker matches names, not resolved addresses; absent `ports` admits all ports (C-07) — manifest always declares ports |
+| T-04 | Mutation through the read credential | GET-only, route allowlist, no `provider.mutate`, audit-only token role | Plugin (method/route), host (`provider.mutate` family), Proxmox RBAC (token) | Broker cannot see methods (C-06) |
+| T-05 | Reading unintended local files | `filesystem.read` scoped to the instance's token and CA paths | Broker; tested B10 | none known |
+| T-06 | Hostile response content (oversize, deep JSON, injection-like names, escapes) | Size/depth/time ceilings; strict typing; values passed as data | Plugin; tested B14/B15, A03 | Rendering safety is the host's |
+| T-07 | Header/request injection through the token file | Strict single-line token grammar | Plugin; tested B11 | none known |
+| T-08 | Silent completeness claims (filtered ACLs read as "empty") | `coverage` field, never `complete`; distinct denial/unreachable/partial | Plugin | Semantics depend on consumers reading the field (C-09) |
+| T-09 | Silent rebinding to a recreated VMID | Observation identity, stale-reference refusal | Plugin; **host renders contributed places as lifetime** | Blocks v0.2 safe re-resolution (C-08) |
+| T-10 | Root API access via local-pvesh | Not shipped; would need core privilege mediation | OS (EUID 0 check, NoNewPrivs) | n/a while deferred |
+| T-11 | Unbounded child process (local-pvesh) | Plugin deadline | Plugin only; cancellation does not stop the child (A09b, C-01) | n/a while deferred |
+| T-12 | Compromised component code | T2 sandbox: no own FS/network/env; broker scopes are the only paths | Runtime + broker | Within scopes the component can do anything its grants allow, including sending any bytes to the granted host:port |
+| T-13 | Supply chain (crates, wasi-sdk, crypto provider) | Pinned lockfile, `cargo deny`/`cargo audit`, pinned toolchain and wasi-sdk digest, signed package | CI + release review | Crypto provider runs in WASM (ADR-0008) |
+
+## Enforcement matrix (PSG-042)
+
+Only `broker` enforcement may be presented as a security boundary. Execution tier: **T2 `wasm-component` / `wasm`** for the component (ADR-0009); a `process.exec` child is native-confined with the user's authority (C-10).
+
+| Claim | Layer | Enforcement level | Available on core v0.8.0 | Evidence |
+|---|---|---|---|---|
+| Component cannot open files or sockets except through the broker | WASM runtime | runtime | yes | `wasm.rs` (core), A01 |
+| Only the configured host name and port are reachable | Broker `network.connect` scope | broker (name-based) | yes, with explicit `ports` | B08, B09; caveat B01b |
+| Only the token and CA files are readable | Broker `filesystem.read` scope | broker | yes | B10 |
+| TLS chain and hostname verified | Plugin | advisory (plugin code) | yes | B06, B07, B16 |
+| Only GET, only allowlisted routes | Plugin | advisory (plugin code) | yes | B04, B05, B17 |
+| No mutating contribution can run | Host `provider.mutate` family check | broker | yes (none declared) | manifest review |
+| Upstream least privilege | Proxmox RBAC on the token | upstream | yes (operator setup) | F-G10 (live, NOT RUN) |
+| Token never handled by plugin | Credential mediation | — | **no** (C-04) | — |
+| Kernel filesystem/network isolation of children | `native-isolated` | — | **no** (#313) | — |
+
+## Credential and privilege lifecycle (PSG-043, PSG-045)
+
+**https-api.** Operator creates a dedicated user (e.g. `ono-ro@pve`) and a **privilege-separated** API token, assigns an audit-only custom role (v0.1: `Sys.Audit`, `VM.Audit`, `Datastore.Audit`) on the intended ACL paths, and writes `USER@REALM!TOKENID=SECRET` to a file owned by the Ono user, mode 0600. The instance configuration names the file path; installation grants `filesystem.read` for exactly that path (or the instance credential directory). Per call the plugin reads the file, validates it, builds the `Authorization: PVEAPIToken=…` header in memory, sends one request and drops it; nothing is cached across invocations. Rotation: replace the file; the next call uses it. Revocation: delete the token in PVE (next call fails `401`, reported as authentication failure, not retried) and/or revoke the Ono grant (`filesystem.read` or `network.connect`), which the broker enforces on the next call. Removal of the package removes its grants; the token file is the operator's and stays. Never recommend root, `root@pam` tokens, administrator roles or non-privsep tokens.
+
+**local-pvesh (deferred).** Needs EUID 0; Ono must not run as root; no sudo rule, setuid helper or privileged daemon is installed or recommended without owner approval. Any future design goes through core privilege mediation (C-02).
+
+**remote-pvesh (deferred).** Remote authority is the remote agent's policy intersected with local grants (core §31.40); private keys are never handed to the plugin (C-03).
+
+## Data classification and egress (PSG-044)
+
+Inventory data (names, statuses, sizes, node names) is operational data of the operator's infrastructure: emitted as typed values, retained only as the host retains values. Storage configuration (`/storage`: paths, server addresses, user names) and guest configuration (v0.2) are sensitive: only allowlisted fields leave the plugin. The only egress destination is the configured PVE endpoint. Audit entries the host writes contain destinations and programs, never tokens.
+
+## Native and WASM confinement
+
+The component runs in the WASM tier: no descriptors, filesystem, network or environment of its own; memory bounded; CPU preempted but not capped. A `process.exec` child (local-pvesh only) runs as a native process of the Ono user with rlimits, a new session and `no_new_privs`, but no filesystem or network isolation. Do not implement private enforcement inside the provider. Packages are signed and verified through the host's normal trust model; installation is acquisition, not authorization.
 
 ## Future mutation boundary
 
-Separate explicit operation grants, exact target identity, current authorization and preconditions. Plan must not perform writes; no universal PVE dry-run is assumed. Task receipt is not success; poll its terminal result and re-read actual state. Indeterminate execution stays indeterminate; never blindly retry. Recovery is an independently authorized operation, not a promise of atomic rollback. Do not expose future mutation commands until their release spec and gates pass.
+Separate explicit operation grants, exact target identity, current authorization and preconditions; canonical action declarations (`provider.mutate`, v0.6 change contracts). Plan must not perform writes; no universal PVE dry-run is assumed. Task receipt is not success; poll its terminal result and re-read actual state. Indeterminate execution stays indeterminate; never blindly retry. Recovery is an independently authorized operation, not a promise of atomic rollback. A write-capable token is a separate credential. Do not expose mutation commands until their release spec and gates pass.
 
 ## Reporting
 
-GitHub private vulnerability reporting is not enabled on this repository yet (checked 2026-12-07; open question Q-11 in the [bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md)). Until a channel is documented, contact the maintainer privately through the repository's published contact mechanism. Do not post tokens or exploitable details in public issues. Maintainer must enable and document the actual channel before public release; do not invent an address or SLA.
+GitHub private vulnerability reporting is not enabled on this repository yet (checked 2026-12-07). Enabling it, or naming another private channel, is an **owner prerequisite for the first public release** (STATE D-10). Until then, contact the maintainer privately through the repository's published contact mechanism. Do not post tokens or exploitable details in public issues. Do not invent an address or SLA.

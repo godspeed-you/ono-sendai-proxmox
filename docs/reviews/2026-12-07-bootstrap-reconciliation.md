@@ -117,3 +117,31 @@ None of these is filed upstream yet; generic issue drafts belong to the v0.1 Pha
 | A12 Mandatory decisions resolved | Not met | Q-01–Q-08 open. |
 
 **Decision: DRAFT.** The bundle is a coherent design baseline but not ready for the v0.1.0 freeze. Phase A of `docs/prompts/IMPLEMENT-v0.1.0.md` must resolve Q-01–Q-08 and close A02, A06, A08 and A09 before checksums are frozen.
+
+## 8. Follow-up: resolution status (added 2026-12-07 by the architecture reconciliation)
+
+This section is appended; the findings above are kept as recorded. Details: [architecture and feasibility review](2026-12-07-architecture-feasibility.md).
+
+| ID | Resolution |
+|---|---|
+| I-03 | Fixed in ARCHITECTURE, v0.2 S01, S10, S-G01 (`back`/`trail`), ADR-0015 |
+| I-04 | Fixed in v0.1 F11 (`select storage node coverage`) |
+| I-05 | Resolved by ADR-0007, ADR-0008; SECURITY rewritten |
+| I-06 | Resolved by ADR-0011, ADR-0012 (typed fields); host gap C-08/C-09 |
+| I-07 | Resolved by ADR-0009 (T2) |
+| I-08 | Resolved by ADR-0010 (enforcement layers labelled) |
+| I-10 | Resolved by ADR-0009 (platform-independent component; platforms claimed only when tested) |
+| Q-01 | ADR-0007 — accepted |
+| Q-02 | ADR-0008 — accepted |
+| Q-03 | ADR-0009 — accepted |
+| Q-04 | ADR-0010 — accepted |
+| Q-05 | ADR-0011 — accepted with core deviation C-08 |
+| Q-06 | ADR-0012 — accepted |
+| Q-07 | ADR-0013 — accepted (core `v0.8.0`, guidelines `b4e0f2f9`) |
+| Q-08 | ADR-0014 — accepted |
+| Q-09 | ADR-0015 — accepted as design |
+| Q-10 | ADR-0015 — fixed in documents |
+| Q-11 | Owner prerequisite for the first public release (STATE D-10) |
+
+Specification readiness after the follow-up: v0.1.0 **DRAFT** (owner decisions D-11, D-03 and Phase A bindings outstanding); v0.2.0 **BLOCKED** (core C-08).
+

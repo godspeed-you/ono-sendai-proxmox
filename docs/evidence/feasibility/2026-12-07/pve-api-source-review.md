@@ -12,6 +12,8 @@ Fetched from the public GitHub mirrors of `git.proxmox.com`, branch tips read on
 | pve-storage | `3ac027fd9fcd8fdfe6bb3acb1e4b58e8cd1cfde8` | `stable-8` `9aab8f6f52b314fda5e2aceef6472ffd21b7d5b3` |
 | pve-common | `54925b0ac565c164355f154b7f97d9cc031005cc` | `stable-bookworm` `91962804ffce2cdb70261f03b2df5c0b7a0a2c4d` |
 | pve-access-control | `7596eb2310938e19cb64b61e1d0544f5eaeab264` | `stable-bookworm` `0f258e710ec5a7dfd23d054a29cf0ba65fec2362` |
+| qemu-server | `2f13e34784c5e0fee0df5d7e9669e732f57ef359` | `stable-bookworm` `5ccd363e5908aa5a7b969797babdff1df5159475` |
+| pve-container | `44a1c931b6e66ce55b75e49b0daf0028d8426e88` | `stable-bookworm` `3799ada6b0f778d6f6bbcb900709d2a59733ba3c` |
 
 `master` may be ahead of the newest released PVE 9 packages; the exact tested patch releases remain open (D-03).
 
@@ -27,6 +29,8 @@ Fetched from the public GitHub mirrors of `git.proxmox.com`, branch tips read on
 | P-06 | `GET /cluster/status`: `check => ['perm', '/', ['Sys.Audit']]`. | `PVE/API2/Cluster.pm` `get_status` (both lines). | Needs `Sys.Audit` on `/`; denial must leave cluster properties unknown. |
 | P-07 | `GET /nodes`: `user => 'all'`, entries filtered by `Sys.Audit` on `/nodes/{node}`; rows include `ssl_fingerprint`. | `PVE/API2/Nodes.pm` package `PVE::API2::Nodes` `index` (both lines). | Same filtered-coverage semantics. |
 | P-08 | `GET /storage` lists **storage configuration** (`user => 'all'`, filtered by `Datastore.Audit` or `Datastore.AllocateSpace` on `/storage/{id}`); entries can carry server addresses, export paths, mount paths and user names. | pve-storage `src/PVE/API2/Storage/Config.pm` `index` (both lines). | Not needed for v0.1 (storage views come from `/cluster/resources`). If ever allowlisted, only identifier and type may leave the plugin (the spike does exactly that). |
+| P-10 | `GET /version`: `permissions => { user => 'all' }`. | pve-manager `PVE/API2.pm` `version` (both lines). | Any authenticated token can perform the version handshake. |
+| P-11 | v0.2 routes: `GET /nodes/{node}/qemu/{vmid}/config` and `GET /nodes/{node}/lxc/{vmid}/config` require `VM.Audit` on `/vms/{vmid}`; `GET /nodes/{node}/network` declares `user => 'all'`. All three are `proxyto => 'node'`. | qemu-server `PVE/API2/Qemu.pm` `vm_config`; pve-container `src/PVE/API2/LXC/Config.pm` `vm_config`; pve-manager `PVE/API2/Network.pm` `index` (both lines). | Through `pvesh` on another node these are proxied over root SSH (P-03); through `https-api` the receiving API daemon forwards to the target node itself (documented PVE behaviour, not verified here) — no extra plugin connection. Internal filtering of the network index not verified. |
 | P-09 | The REST API wraps answers in `{"data": …}`; `pvesh get … --output-format json` prints the `data` member itself. | `pvesh.pm` output path; REST convention. | One normalizer with two framings (spike `Framing::{Pvesh, RestEnvelope}`, unit test `both_framings_normalize_identically`). |
 
 ## Not verified here

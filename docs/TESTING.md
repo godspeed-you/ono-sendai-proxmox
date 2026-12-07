@@ -8,6 +8,13 @@
 4. Real host: build pinned core or verified binary, install signed local package, verify publisher trust and explicit activation; exercise actual typed pipeline, noninteractive denial, multi-instance scope and host-visible coverage; v0.2 real `enter`/`near`/`follow` and stale place behavior. Clean temporary state and trust store, no system-wide changes.
 5. Live PVE: dedicated disposable standalone and multi-node (at least two nodes; actual migration requires a correctly quorate lab) fixture environments. Cover both selected majors overall, including standalone on each and clustered on at least one; v0.2 needs clustered migration evidence. Admin prepares inventory and lifecycle events outside plugin. Read-only token and restricted token; no production testing. Never mutate via plugin in early releases. Setup/teardown writes only in approved disposable lab, with explicit scoped admin credentials kept separate. If lab unavailable, mark live gate BLOCKED; fixture success is not live success.
 
+## Backend-specific tiers (ADR-0006)
+
+- **https-api.** Tier 2 is a deterministic local TLS server with an ephemeral test PKI (the spike's `tools/pve-test-server.py` and `scripts/gen-test-pki.sh` show the shape): trusted, untrusted-issuer and wrong-name certificates, plaintext peer, 401/403/404/429/5xx, redirect, oversize, hang, request capture of method/path/auth-presence, canary token.
+- **local-pvesh (when in scope).** Tier 2 is a deterministic mock executable recording argv, uid, `NoNewPrivs` and environment. **A mocked execution is never evidence of privileged execution or of real `pvesh` behaviour**; live gates on a PVE node are mandatory.
+- **Shared domain.** The same fixtures run through every in-scope backend's framing and must yield identical records except `backend` and `source_route` (F-G13).
+- Feasibility spikes (`spikes/`, `docs/evidence/feasibility/`) are not acceptance evidence.
+
 ## Lab inventory
 
 Two independent enrollments with colliding VMID and storage name; at least one QEMU guest, one LXC, a stopped guest, a template, local storage and bridge; clustered lab includes at least two nodes, same local storage ID per node, shared storage if supported, network bridge names reused across nodes. Negative fixture for inaccessible node/config, missing storage/bridge and ambiguous mount. Include guest rename, migration (admin action), delete/recreate with same VMID, and loss of visibility. Never require real secrets or public routes. Sanitize logs before evidence commit.

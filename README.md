@@ -2,9 +2,9 @@
 
 Proxmox VE as typed objects, relationships and places inside Ono-Sendai.
 
-This repository specifies an independent KUANG/11 external-system provider. It is not a wrapper around `qm`, `pct`, `pvesh` or the Proxmox web UI. The provider will discover QEMU virtual machines, LXC containers, nodes, storage and networks through the PVE REST API and expose them through Ono's existing typed language and spatial model.
+This repository specifies an independent KUANG/11 external-system provider. It is not a wrapper around `qm`, `pct`, `pvesh` or the Proxmox web UI; `pvesh` may only ever serve as an internal, fixed-argument transport. The provider will discover QEMU virtual machines, LXC containers, nodes, storage and networks and expose them through Ono's existing typed language and spatial model. One shared domain sits behind explicit, per-instance transport backends — `https-api` (PVE REST API), and the deferred `local-pvesh` and `remote-pvesh` ([ADR-0006](docs/adr/0006-transport-agnostic-backends.md)). The package is a T2 WASM component.
 
-**Status:** design bootstrap, no implementation or published package yet. All examples describe intended behavior, not currently available commands. See [STATE](docs/STATE.md) for verified progress.
+**Status:** architecture reconciled and transport feasibility evaluated (2026-12-07); specifications are drafts, not frozen; no implementation or published package yet. Backend for v0.1.0: owner decision pending (recommended: `https-api`, [ADR-0016](docs/adr/0016-release-strategy.md)). All examples describe intended behavior, not currently available commands. See [STATE](docs/STATE.md) for verified progress.
 
 ## Design
 
@@ -12,7 +12,8 @@ This repository specifies an independent KUANG/11 external-system provider. It i
 - [Roadmap](docs/ROADMAP.md) · [Compatibility](docs/COMPATIBILITY.md) · [Security](SECURITY.md)
 - [Foundation v0.1.0](docs/specs/v0.1.0-foundation/SPEC.md) · [Spatial v0.2.0](docs/specs/v0.2.0-spatial/SPEC.md)
 - [Testing](docs/TESTING.md) · [Coverage](docs/COVERAGE.md) · [Decisions](docs/adr/README.md)
-- [Bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md): upstream verification, missing core capabilities, open questions
+- [Plugin specification](docs/specs/PLUGIN-SPECIFICATION.md) · [Core dependencies](docs/DEPENDENCIES.md)
+- Reviews: [bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md) · [architecture and feasibility](docs/reviews/2026-12-07-architecture-feasibility.md) · [feasibility evidence](docs/evidence/feasibility/2026-12-07/README.md)
 
 ## Development
 

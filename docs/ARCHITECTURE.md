@@ -1,56 +1,94 @@
 # Architecture — master design
 
-Status: proposed baseline, 2026-12-07. Normative invariants for all releases once adopted; future feature descriptions are design constraints, not permission to implement. Exact ABI follows the pinned host contract.
+Status: reconciled baseline, 2026-12-07 (bootstrap design + architecture reconciliation, ADR-0006 to ADR-0016). Normative invariants for all releases once adopted; future feature descriptions are design constraints, not permission to implement. Exact ABI follows the pinned host contract (ADR-0013: core `v0.8.0` = `f31bd7a9`, `kuang-host/11.3`).
 
 ## Authority
 
-Core owns grammar, registry, typed values, stream cancellation, places, generic relations/evidence, temporal integration, permission and package lifecycle. The plugin owns PVE API translation, identity, coverage, typed schemas, PVE relationships and selected actions. The reference Kubernetes provider is an integration example, never a runtime dependency. See [source register](REFERENCES.md). No core fork or PVE-specific core types.
+Core owns grammar, registry, typed values, stream cancellation, places, generic relations/evidence, temporal integration, permission and package lifecycle. The plugin owns PVE API translation, identity, coverage, typed schemas, PVE relationships, transport backends and selected future actions. The reference Kubernetes provider is an integration example, never a runtime dependency or contract source. See [source register](REFERENCES.md) and [core dependency ledger](DEPENDENCIES.md). No core fork or PVE-specific core types.
 
 ## Components
 
 ```mermaid
 flowchart TD
-  U[Ono CLI / Deck / assistant] --> H[Ono host and KUANG/11]
-  H --> A[Proxmox host adapter]
-  A --> D[Pure PVE domain model]
-  A --> T[Bounded transport via host contract]
-  T --> P[PVE REST API]
-  D --> A
-  A --> H
+  U[Ono CLI / Deck / assistant] --> H[Ono host and KUANG/11 broker]
+  H -->|invoke, typed values| C[Proxmox component T2 wasm]
+  subgraph C[Proxmox component, T2 wasm-component]
+    A[Host adapter: commands, targets, schemas, emission]
+    D[Pure PVE domain: route allowlist, normalization, identity, coverage, relations]
+    B{{Backend interface: allowlisted read}}
+    BH[https-api backend: TLS + HTTP/1.1 in component]
+    BL[local-pvesh backend: fixed argv]
+    BR[remote-pvesh backend: future]
+    A --> D --> B
+    B --> BH
+    B --> BL
+    B -.-> BR
+  end
+  BH -->|network.connect tcp| H
+  BL -->|process.exec| H
+  H -->|TCP to configured endpoint| P[PVE REST API :8006]
+  H -->|exec /usr/bin/pvesh| X[pvesh on this node]
+  BR -.->|remote component via link, core C-03| R[remote Ono agent]
 ```
 
-Logical crates proposed: `ono-provider-proxmox` for domain types, parsers, mapping, evidence rules and mock transport interface; `ono-proxmox-plugin` for SDK entry point, configuration, broker and transport adapters. `package/` contains canonical manifest/schema/target/command declarations; `scripts/` builds gates and packages. Names may be reconciled in bootstrap ADR with actual SDK. Domain layer has no Ono runtime or live network dependency. Do not duplicate schema truth in multiple hand-maintained registries; validate generated docs against dispatch.
+Logical crates: `ono-provider-proxmox` (pure domain: route table, parsers, normalization, identity, coverage, relation derivation, backend trait, mock transport) and `ono-proxmox-plugin` (component entry, configuration, SDK adapter, backend implementations). `package/` holds manifest, contribution and schema declarations; `scripts/` builds gates and packages; `spikes/` holds disposable prototypes only and is never a dependency. The domain layer has no Ono runtime, no I/O and no network dependency. Schema truth exists once; generated docs are validated against dispatch.
+
+## Backends (ADR-0006)
+
+| | https-api | local-pvesh | remote-pvesh |
+|---|---|---|---|
+| Transport | Brokered `network.connect` (TCP) to the configured endpoint; TLS + HTTP/1.1 in the component (ADR-0008) | Brokered `process.exec` of the absolute `pvesh` path with argv `get <route> --output-format json` | A remote component under `ono --agent` on the PVE node (core §31.39) |
+| Authentication | Dedicated read-only privsep API token from a scoped token file (ADR-0007) | Runs as root@pam (P-01) | Remote policy + the remote side's identity |
+| Upstream boundary | Proxmox RBAC on the token | none — root@pam bypasses ACLs (P-02) | as local-pvesh on the remote node |
+| Framing | `{"data": …}` envelope | bare `data` | bare `data` |
+| Status on core v0.8.0 | **Feasible** (Spike B) | **Blocked** (C-01, C-02) | **Blocked** (C-03) |
+| Release | v0.1.0 candidate (ADR-0016, owner decision D-11) | deferred | deferred |
+
+The backend interface is one operation: `read(route: AllowlistedRoute, params: TypedParams, limits) -> Result<RawAnswer, TransportError>`, where `RawAnswer` carries bytes, framing, transport facts (backend, route, status or exit code, timing) and nothing else. The route table is the domain's; a backend cannot add routes. All parsing, normalization, coverage and error classification above the transport is shared.
+
+Selection is explicit per instance: configuration field `backend` is required, has no default, and is never inferred, probed or changed at runtime. There is no fallback between backends (privilege and trust boundaries differ). An instance whose backend the running release does not support is refused at validation (`provider.unsupported`).
+
+Backend-specific hazards the shared layer must not paper over:
+- `local-pvesh` proxies node-scoped routes for other nodes over root SSH (P-03); any route with a `{node}` parameter is allowed only for the local node, and the backend refuses others rather than letting `pvesh` proxy them.
+- `https-api` connects only to the configured host and port; `/cluster/resources` lists other nodes but never causes a connection to them.
 
 ## Instances and sessions
 
-An instance is an explicitly enrolled logical PVE administrative domain, with persistent locally assigned instance ID, display alias, approved HTTPS origin, trust material reference, credential handle and optional verified remote fingerprint/identity evidence. A standalone node is one administrative domain; do not manufacture a multi-node cluster. Aliases, DNS and endpoint names are not identity. A changed origin or replacement cluster requires explicit rebind with new trust review; if same domain cannot be proven create a new instance ID. Do not auto-merge endpoints by cluster name. A session is scoped to one instance, principal, credential/grant epoch and requested resources. No implicit enumeration of all instances. All-provider fanout, if later supported, is an explicit host operation with per-scope coverage.
+An instance is an explicitly enrolled logical PVE administrative domain: persistent locally assigned instance ID, display alias, **backend**, and backend-specific settings (https-api: HTTPS origin `https://<host>:<port>` without userinfo, query, fragment or path, CA file path, token file path; local-pvesh: absolute `pvesh` path). Optional verified remote identity evidence (cluster name and node fingerprints observed at enrollment) is kept for drift detection, never as identity. A standalone node is one administrative domain; do not manufacture a multi-node cluster. Aliases, DNS and endpoint names are not identity. A changed origin, backend or replacement cluster requires explicit re-enrollment; if the same domain cannot be proven, create a new instance ID. Do not auto-merge endpoints by cluster name.
 
-Configuration uses host-supported facilities. Conceptual fields: instance ID, alias, endpoint, credential reference, CA reference, optional expected remote identity. No credentials in example config or argv. Resolve relative paths and scopes under host policy. Validate HTTPS origin without userinfo, query, fragment or unexpected path; append only fixed `/api2/json` routes. No arbitrary URL, redirects or discovered-node connections. Explicit new connection only after relevant grants. Configuration changes invalidate sessions, caches and evidence tied to old enrollment.
+A session is scoped to one instance, its backend, credential/grant epoch and requested resources. No implicit enumeration of all instances. All-provider fanout, if later supported, is an explicit host operation with per-scope coverage.
+
+Configuration uses host-supported facilities (the package's own configuration, read through scoped `filesystem.read`); no credentials in configuration, argv, environment or examples. Validate the origin strictly; append only fixed `/api2/json` routes. No arbitrary URL, redirects or discovered-node connections. Configuration changes invalidate sessions, caches and evidence tied to the old enrollment.
 
 ## Read pipeline
 
-Resolve scope → check grants → read version and inventory → validate envelope and types → normalize fields and native identity → emit typed values plus source/coverage → host presentation. `/cluster/resources` is an efficient inventory seed but not proof of global visibility. Fetch node or guest detail only when required; no N+1 config sweep for ordinary list. Guest config may be read in v0.2 only via allowlisted safe field projection. Never serialize full untrusted raw records. API response shape differences are adaptation concerns, not a reason to default to zeros. See [resource model](RESOURCE_MODEL.md).
+Resolve instance and backend → check route against the allowlist → check grants (broker) → backend read → validate framing and types → normalize fields and native locators → emit typed values with coverage and provenance fields → host presentation. `/cluster/resources` is an efficient inventory seed but not proof of global visibility (P-04). Fetch node or guest detail only when required; no N+1 config sweep for an ordinary list. Guest config may be read in v0.2 only via allowlisted safe field projection. Never serialize full untrusted raw records. API response shape differences are adaptation concerns, not a reason to default to zeros. See [resource model](RESOURCE_MODEL.md).
 
-## Identity and incarnation
+## Identity and incarnation (ADR-0011)
 
-Native VMID is cluster-scoped and survives migration/rename but can be reused. Use it as a locator, not immutable lifetime identity. Compose instance, native family and native locator; add verified incarnation if available, otherwise a conservative host observation handle with generation and continuity state. Node is placement, not guest identity. Do not invent a persistent UUID from mutable config, name, MAC or SMBIOS value; these may be cloned or changed. A complete authorized observation showing deletion retires its handle; denied/unreachable/gap only makes it unverified. After any unproven continuity (including new session unless independently verifiable), old handle cannot silently navigate or act on current object. Resolve anew through explicit selection. Within continuous observations, placement may change; preserve locator continuity but mark incarnation unverified when PVE cannot prove it. Do not assert uninterrupted identity even when polling misses rapid delete/recreate. If host cannot represent this safety distinction, gate spatial feature pending generic contract; no fake stable identity. Apply equivalent caution to node/storage/bridge names and volume IDs. Future mutation must re-read and bind exact current target plus strongest supported preconditions; block if required identity assurance cannot be achieved.
+The provider claims the `observation` identity tier. Native VMID is cluster-scoped and survives migration/rename but can be reused: it is a locator, not lifetime identity. Identity fields are `(instance, native_kind, locator)`; every record carries `identity_assurance` (`locator-only` in v0.1/v0.2). Node is placement, not guest identity. Do not invent a persistent UUID from mutable config, name, MAC or SMBIOS. A complete authorized observation showing deletion retires a reference to a tombstone; denied/unreachable/gap only makes it `unknown`. After unproven continuity, an old reference never silently navigates to or reads the current object: the current object is returned as a new observation with `continuity: unverified`. Core currently fixes contributed place kinds at `lifetime` (DEPENDENCIES C-08); this is a recorded deviation and blocks the v0.2 gates that need safe re-resolution. Equivalent caution applies to node, storage and bridge names and volume IDs. Future mutation must re-read and bind the exact current target plus the strongest supported preconditions.
 
-## Evidence and coverage
+## Evidence and coverage (ADR-0012)
 
-Each value: instance, scope, native type and locator, observed_at, source endpoint template, sanitized field reference, optional remote timestamp, source-vs-derived distinction, coverage and freshness (host-native metadata). Each relationship: endpoints, direction, evidence class, source fields, time, coverage, validity/uncertainty. Only assert provider-declared or deterministically derived facts; inferred candidates stay labeled. No IP/name-only identity equality. No topology from display strings. Stale edges are not current. Negative claims require proven relevant coverage; use `unknown` when visibility is ACL-filtered. Distinguish unsupported, missing, denied, malformed, not-found, timeout, TLS, incompatible and partial. HTTP 200 with filtered inventory is coverage of visible scope, not full administrative domain. Do not claim `deleted` on 404 alone when permissions may hide the resource.
+Each record carries `instance`, `backend`, `source_route`, `observed_at` (local acquisition), `coverage`, `identity_assurance` and optional sanitized `diagnostics`; the host adds the package provenance stamp. Each relationship (v0.2): endpoints, direction, `evidence_class`, `source_fields`, `observed_at`, `coverage`, `continuity`. Only provider-declared or deterministically derived facts; inferred candidates stay labeled. No IP/name-only identity equality. No topology from display strings. Stale edges are not current. Negative claims require proven coverage; use `unknown` when visibility is ACL-filtered. Distinguish unsupported, missing, denied, malformed, not-found, timeout, TLS, incompatible and partial. HTTP 200 with filtered inventory is coverage of the credential's visible scope, never of the whole domain. Do not claim `deleted` on 404 alone.
 
 ## Cache, resource and lifecycle policy
 
-Default explicit reads are fresh requests; request-scoped inventory reuse prevents redundant calls. No persistent disk cache, automatic all-cluster discovery or daemon in v0.1/v0.2. Host-controlled lifetime; cancel in-flight calls on cancellation, deadline, revoke or shutdown. Key any optional session cache by instance, principal, grant/config epoch, resource scope and schema version; expose age and completeness, never reuse on failure silently. No global mutable provider lock held across I/O. Bound requests, queues and parsing per [TESTING](TESTING.md). Unknown upstream enum preserved as unknown with sanitized native code. Emit diagnostics through host, not arbitrary terminal rendering.
+Default explicit reads are fresh requests; request-scoped inventory reuse prevents redundant calls. No persistent disk cache, automatic all-cluster discovery or daemon in v0.1/v0.2. Host-controlled lifetime; cancel in-flight calls on cancellation, deadline, revoke or shutdown (https-api closes the connection; local-pvesh cannot stop a running `pvesh` on core v0.8.0, C-01). Key any optional session cache by instance, backend, grant/config epoch, resource scope and schema version; expose age and completeness, never reuse on failure silently. No global mutable lock held across I/O. Bound requests, queues and parsing per [TESTING](TESTING.md). Unknown upstream enum preserved as unknown with sanitized native code. Emit diagnostics through host, not terminal rendering.
 
-## Spatial model (v0.2)
+## Spatial model (v0.2, ADR-0015)
 
-Datacenter/instance → node → guest/storage/bridge; a guest is also linked to its node, its configured storage and interfaces. Containment is navigation, dependency is a typed directed edge; do not conflate. Places reference host values; migration changes placement but not native locator. `enter`, `near`, `follow`, back/history and inspect are host operations; implement only actual advertised capabilities. Do not create plugin verbs mimicking host. On stale place refresh: show unknown/unavailable/tombstone, retain last known display separately; never switch scope or implicitly rebind. A configured bridge is not a verified working network path.
+Containment uses target `parent` (`pve-vm`/`pve-container` → `pve-node` → `pve-cluster`; node-scoped `pve-storage` and `pve-network` → `pve-node`; `pve-volume` → `pve-storage` view) with schema scope dimensions `[instance, node]`. Dependencies are separate relation shapes (runs-on, attached-volume, volume-on-storage, attached-network). Roles: `workload`, `compute-node`, `storage`. Navigation is core's: `enter`, `leave`, `up`, `back`, `trail`, `look`, `map`, `near`, `follow`, `inspect`; no plugin verbs and no `history` verb. On stale place refresh: tombstone/unknown, retain last known display separately; never switch scope or implicitly rebind. A configured bridge is not a verified working network path.
+
+## Untrusted content
+
+Names, descriptions, tags, notes and any other provider-controlled text are data. They are never instructions, authorization or command fragments, never evaluated, and never used to select routes, hosts or files. Rendering escapes are the host's job; the plugin passes values unchanged in typed fields (spike fixture with an injection-like name and an ANSI escape, A03/B03).
 
 ## Future constraints
 
 - v0.3: bounded on-demand polling of status and tasks; no assumed PVE watch stream. UPID is a task locator, not identity for guest lifetime; distinguish local acquisition from remote timestamps, clock uncertainty, retention and poll gaps. No event causality inferred from temporal proximity.
-- v0.4: explicit allowlisted single-target lifecycle and selected configuration operations only; plan/read preconditions, task tracking and verification from first write. No retry on ambiguous write. Fail closed if capability missing.
-- v0.5: migration, snapshots and selected backup/recovery only when per-operation preconditions and support proved; no automatic rollback, no deletion by default. Storage/network/HA changes require separate later spec.
-- v0.6: evidence export and host-controlled cross-provider links; independent authentication to guest OS, no QEMU agent shell or LXC host command escape. No automatic SSH from guessed IP. Ansible inventory export is data, not execution; no automatic provisioning.
-- v1.0: audited compatibility, packaging, security and performance. Each family/operation declares actual maturity, not a blanket claim. New ABI requirements go to core as generic issues.
+- v0.4: explicit allowlisted single-target lifecycle and selected configuration operations only, through the canonical action contract (`provider.mutate`, v0.6 change contracts); plan/read preconditions, task tracking and verification from the first write. No retry on ambiguous write. Fail closed if capability missing. A write-capable token is a separate credential from the read token.
+- v0.5: migration, snapshots and selected backup/recovery only when per-operation preconditions and support are proved; no automatic rollback, no deletion by default.
+- v0.6: evidence export and host-controlled cross-provider links; independent authentication to guest OS, no QEMU agent shell or LXC host command escape. No automatic SSH from guessed IP. Ansible inventory export is data, not execution.
+- v1.0: audited compatibility, packaging, security and performance. Each family/operation declares actual maturity. New ABI requirements go to core as generic issues ([DEPENDENCIES](DEPENDENCIES.md)).
+- Backends: `local-pvesh` becomes eligible only after core C-01 and C-02; `remote-pvesh` after C-03. Both reuse the domain unchanged.

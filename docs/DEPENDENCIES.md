@@ -1,0 +1,179 @@
+# Core dependency ledger
+
+Upstream capabilities this provider needs from Ono-Sendai core, verified against the pinned baseline: **core `v0.8.0` = `f31bd7a95e224b3670977c7b2374c21736ff68e9`**, plugin guidelines 0.2.0 at `b4e0f2f9769ee3a38201caa35243203f052c35ae`. Evidence: [feasibility evidence](evidence/feasibility/2026-12-07/README.md), [architecture and feasibility review](reviews/2026-12-07-architecture-feasibility.md). Required by PSG-004 and PSG-047.
+
+This repository does not modify core and has filed no upstream issue. The drafts in §3 are for the maintainer to file, after the deduplication recorded there.
+
+Classification per backend:
+- **BLOCKING** — the backend cannot meet its mandatory requirements without the capability.
+- **DEGRADED** — a documented safe temporary behaviour exists; the limitation is visible to operators and in COVERAGE.
+- **N/A** — the backend does not need it.
+
+## 1. Summary
+
+| ID | Capability | local-pvesh | https-api | remote-pvesh | Existing core issue |
+|---|---|---|---|---|---|
+| C-01 | Restricted process execution (argv policy, deadline, kill on cancel) | BLOCKING | N/A | BLOCKING | none — draft D-C01 |
+| C-02 | Privilege mediation (fixed read-only invocation as root without Ono as root) | BLOCKING | N/A | BLOCKING | #314 (partial: trusted executor) |
+| C-03 | Plugin access to an authorized remote execution context | N/A | N/A | BLOCKING | none for plugins — draft D-C03; #314 §13.2–§13.4 (partial) |
+| C-04 | Credential mediation (secret store + handle-consuming call) | N/A | DEGRADED | BLOCKING | #314, #279 |
+| C-05 | Brokered TLS (`tls` protocol of `network.connect`) and/or brokered HTTP | N/A | DEGRADED | N/A | none — draft D-C05 |
+| C-06 | Host-enforced HTTP operation policy (method + path) | N/A | DEGRADED | N/A | #314 (partial: operation policy) — draft D-C05 covers the HTTP part |
+| C-07 | `network.connect` scope semantics: absent `ports`, resolved address | N/A | DEGRADED | N/A | none — draft D-C07 |
+| C-08 | Per-object identity assurance / contributed identity tier | DEGRADED (v0.1), BLOCKING (v0.2) | DEGRADED (v0.1), BLOCKING (v0.2) | same | none — draft D-C08 |
+| C-09 | Coverage and freshness metadata for contributed objects | DEGRADED | DEGRADED | DEGRADED | none — draft D-C09 |
+| C-10 | Native process isolation (`native-isolated` tier) | DEGRADED (child of `process.exec` is native-confined) | N/A at T2 | DEGRADED | #313 |
+| C-11 | Shared plugin conformance suite | DEGRADED | DEGRADED | DEGRADED | none for plugins (#276 is model providers) — draft D-C11 |
+| C-12 | Several values in one capability grant from the CLI; grant replacement semantics | DEGRADED | DEGRADED | — | related closed #128 — draft D-C12 |
+| C-13 | `network.close` on a completed connection quarantines the instance | N/A | DEGRADED | N/A | none — draft D-C13 |
+| C-14 | Risk classification of read-only provider commands over transport capabilities | DEGRADED | DEGRADED | DEGRADED | none — draft D-C14 |
+
+## 2. Entries
+
+Each entry: existing contract → actual limitation → affected requirements → security consequence → safe temporary behaviour → proposed long-term capability → measurable upstream acceptance criteria.
+
+### C-01 Restricted process execution
+
+- **Contract.** `process.exec` (`protocol.v1.yaml`), scope `programs` (path-glob, broker) and `executables` (broker); `argv_policy: declared-invocations-only` exists only for adapter packages (spec v0.3 §1.22).
+- **Limitation (observed, Spike A).** The broker checks the resolved program path only; a non-adapter package passes any argv (A14). Cancelling the exec stream does not stop the program — it runs until the shell exits (A09b/A09c). No host-side exec deadline. stderr lines of the child were not delivered to the component (A08). Output is line-based, 64 KiB per piece.
+- **Affected.** F03-L, F10, F12; S02 for local-pvesh.
+- **Security consequence.** Every argv restriction for `pvesh` is plugin code; a plugin defect could issue any `pvesh` call the executing identity permits — with `pvesh`, that is root@pam (P-01, P-02). A hung `pvesh` holds resources for the session's lifetime.
+- **Safe temporary behaviour.** Do not ship `local-pvesh`. The spike keeps the plugin-side allowlist, deadline and ceiling as defence in depth only.
+- **Proposed capability.** Declared invocation templates for provider packages (fixed argv with typed, allowlisted slots), checked by the broker; an exec deadline and kill-on-cancel of the process group; stderr delivery or an explicit statement that it is withheld.
+- **Upstream acceptance.** (1) A `process.exec` whose argv does not match a granted template is refused with `capability.scope_violation` before exec, audited with the refused argv. (2) `streams.cancel` on an exec handle terminates the process group within 1 s; verified by a test that checks the pid is gone. (3) A declared deadline terminates the child and answers `runtime.timeout`.
+
+### C-02 Privilege mediation
+
+- **Contract.** None for packages. Security Specification 01 §9 (operation policy, trusted executor) is specified, not implemented (ADR-1035); #314 schedules it.
+- **Limitation (observed + source).** `pvesh` refuses to run unless EUID 0 (P-01). Every `process.exec` child runs with `NoNewPrivs: 1`, so `sudo`, setuid and file capabilities cannot elevate (A11, A12). A plugin cannot reach a Unix socket (only TCP via `network.connect`).
+- **Affected.** F01, F03-L, F04-L (whole local-pvesh backend); remote-pvesh likewise on the remote side.
+- **Security consequence.** The only ways to run `pvesh` today are running Ono as root (forbidden by the owner's constraints) or a separately installed privileged daemon reachable over TCP — a new root service outside Ono's governance. Either gives root@pam API access with no Proxmox RBAC boundary (P-02).
+- **Safe temporary behaviour.** No local-pvesh. Operators on a PVE node use `https-api` against `https://localhost:8006` with a read-only API token — same data, RBAC-bounded, no root.
+- **Proposed capability.** A core trusted executor that runs a declared, fixed, read-only invocation with a different identity under an operation policy, outside the plugin, audited, with the plugin never holding the privilege (SS01 §9).
+- **Upstream acceptance.** (1) Ono runs unprivileged; a package can request exactly one declared invocation (`pvesh get /cluster/resources --output-format json`) as root and receives only its output. (2) Any other argv, program or identity is refused before exec. (3) No general sudo rule or setuid helper is installed. (4) The privileged component's own policy file is root-owned and audited.
+
+### C-03 Plugin access to an authorized remote execution context
+
+- **Contract.** Spec §31.39/§31.40, manifest `remote` section (`local-analysis`, `remote-component`, `split`), capabilities `remote.read` / `remote.mutate` (scope `links`), protocol dimension `remote_extension: ono-remote-ext/1`, error `remote.extension_unavailable`.
+- **Limitation (source search).** At v0.8.0 the manifest parser reads `remote`, but no supervisor or CLI code path consumes it or serves a package host call across a link; `remote.read` / `remote.mutate` are declared but not served. ADR-0599 keeps provider remote sessions a non-capability until the terminal-ownership contract exists. A plugin can learn the current link name from `context.get`, nothing more.
+- **Affected.** The whole remote-pvesh backend.
+- **Security consequence.** Any remote-pvesh built today would have to open its own SSH or TLS session — a private remote-execution path that bypasses link trust, client authorization and remote policy (forbidden by PSG-034).
+- **Safe temporary behaviour.** None needed: remote-pvesh is not in v0.1/v0.2 scope.
+- **Proposed capability.** The §31.39 `remote-component` mode: the package's component runs on the remote agent under the remote host's policy, and its results arrive as `remote-provider` origin contributions.
+- **Upstream acceptance.** (1) A package declaring `remote: {mode: remote-component, links: [...]}` runs its component under `ono --agent` on the linked host only after a remote-side grant. (2) Local grants never become remote grants. (3) Results carry the link and remote package id as origin. (4) `remote.extension_unavailable` when the remote side lacks the component.
+
+### C-04 Credential mediation
+
+- **Contract.** `secret.use`, `secrets.request` / `secrets.release` (opaque handles), `network.request.credential`.
+- **Limitation.** No secret store; `secrets.request` answers `provider.unavailable` (ADR-1016). No host call consumes a handle (ADR-0573).
+- **Affected.** F03-H, F04-H; any future SSH-based backend.
+- **Security consequence.** The PVE API token is read by the plugin (scoped `filesystem.read`) and is in component memory for the duration of the call. The spike shows it never reaches values, logs, audit or Ono state (B18/B19), but the plugin can see it.
+- **Safe temporary behaviour.** Provider-native authentication (external-system-provider §8.2): one token file per instance, readable only through a narrow path scope, dedicated privilege-separated read-only token, no mediation claimed (ADR-0007).
+- **Proposed capability.** #314 Credential Broker plus a handle-consuming HTTPS call (with C-05).
+- **Upstream acceptance.** As #314 G-CRED-01…05; for this provider additionally: a request authenticated with `PVEAPIToken` from a handle, where the component never receives the token bytes (verified by a canary test).
+
+### C-05 Brokered TLS and HTTP
+
+- **Contract.** `network.connect` `protocol: tls` ("the host performs the handshake and applies the operator's trust store"); `network.request`.
+- **Limitation.** Both answer `provider.unavailable`; only `tcp` is carried (ADR-0573, `kuang_services.rs`).
+- **Affected.** F03-H.
+- **Security consequence.** TLS lives in the plugin: certificate and hostname verification are plugin-enforced (proven in B06/B07/B16), not host-enforced. The crypto provider (`ring`) is compiled into a WASM component and needs a C toolchain at build time (W-01/W-02).
+- **Safe temporary behaviour.** Plugin-side rustls with per-instance CA trust from a scoped file; no insecure mode; no system trust store unless explicitly configured (ADR-0008).
+- **Proposed capability.** `network.connect` with `protocol: tls` and a per-grant trust anchor (CA bundle path or pinned fingerprint) the operator sets, plus optionally an HTTP request call whose method/path the broker can check (this is the substrate C-06 needs).
+- **Upstream acceptance.** (1) A `tls` connection to a host whose certificate does not chain to the grant's anchor, or does not match the name, is refused by the host. (2) The plugin receives plaintext only. (3) The audit shows the verified peer certificate fingerprint.
+
+### C-06 Host-enforced HTTP operation policy
+
+- **Contract.** None. `provider.mutate` scopes are `advisory` because "the wire it would otherwise check is a protocol the host does not speak" (`capabilities.v1.yaml`).
+- **Limitation (observed).** The audit records only `{host, port, protocol}` (B20). GET-only and the path allowlist are plugin-enforced (B04, B05).
+- **Affected.** F03-H, F12, SECURITY read-only claims.
+- **Security consequence.** "Read-only" is a property of the plugin's code plus the upstream token's privileges, not a broker guarantee.
+- **Safe temporary behaviour.** Plugin-side allowlist with request-capture tests; dedicated `PVEAuditor`-class token as the upstream boundary; documentation states the enforcement level (ADR-0010).
+- **Proposed capability.** With C-05: a brokered HTTP call whose method and path template are a broker-enforced scope.
+- **Upstream acceptance.** A request whose method or path is outside the granted scope is refused by the host and audited with method and path template.
+
+### C-07 `network.connect` scope semantics
+
+- **Contract.** `capabilities.v1.yaml`: `hosts` "checked against the resolved address at connect time as well as the requested name"; `ports` "Absent means no port, which denies the capability in practice".
+- **Limitation (observed + source).** A grant derived from a manifest that names `hosts` but no `ports` admitted a connection to an arbitrary port (B01b); the supervisor's scope matcher admits every value when a key is absent. The host check is on the requested name only; no code resolves and compares the address (B08 shows name matching; source search found no resolution in the check path). The CLI host then resolves the name itself.
+- **Affected.** F03-H, F12.
+- **Security consequence.** A grant is broader than the contract promises (any port on the granted host), and DNS changes between check and connect are not detected.
+- **Safe temporary behaviour.** The manifest always declares explicit `ports` (8006) and an explicit host list; the plugin connects only to the configured instance endpoint; documentation tells operators to grant `hosts` and `ports` explicitly.
+- **Proposed capability.** Implement the contract, or amend the contract to match the implementation by ADR.
+- **Upstream acceptance.** (1) A grant without `ports` refuses every port. (2) A connection whose resolved address is not covered by the grant is refused, with a test using a controlled resolver.
+- **Note.** This is a security-relevant divergence between contract and implementation. The maintainer should decide whether to report it through core's private security process rather than a public issue.
+
+### C-08 Per-object identity assurance and contributed identity tier
+
+- **Contract.** `spatial.yaml` identity tiers `stable` / `lifetime` / `observation`; external-system-provider §11.1–§11.3 (tombstones, no automatic rebinding).
+- **Limitation (source).** `contributed_types.identity_tier`: "Always `lifetime`" — a package cannot declare `observation`, and there is no per-object assurance field.
+- **Affected.** F05, F06 (v0.1, degraded); S04, S-G04, S-G10 (v0.2, blocking).
+- **Security consequence.** The host treats a PVE guest place keyed by `(instance, kind, vmid)` as lifetime-stable. A deleted-and-recreated VMID would be presented as the same place — exactly the silent rebinding ADR-0002 forbids.
+- **Safe temporary behaviour.** v0.1: identity assurance exposed as typed schema fields (`identity_assurance: locator-only`) and in `identity_doc`; no navigation claims. v0.2: S04 gate stays BLOCKED until the host can represent observation-tier places or a verified incarnation signal exists for every family (ADR-0011).
+- **Proposed capability.** A contributed target may declare `identity_tier: observation` (weakening is always allowed per §10.1), and the host then refuses to re-enter an old place reference without re-selection.
+- **Upstream acceptance.** A contributed place of an `observation`-tier kind is not re-resolved by identity after the session that observed it; `enter` on a stale reference answers a stale/tombstone refusal; test with delete/recreate of the same identity fields.
+
+### C-09 Coverage and freshness metadata
+
+- **Contract.** external-system-provider §4.11, §13; PSG-022/023. The host stamps provenance with the package id; a package cannot set provenance (`protocol.v1.yaml`).
+- **Limitation.** No generic per-object coverage, freshness or source-endpoint metadata for contributed objects.
+- **Affected.** F07, F09, S05.
+- **Security consequence.** None directly; a semantic risk that consumers treat filtered inventory as complete.
+- **Safe temporary behaviour.** Typed schema fields on every record (`coverage`, `observed_at`, `source_route`, `backend`) and relation evidence fields (ADR-0012).
+- **Proposed capability.** Host-level coverage/freshness metadata a provider can attach and the host renders and serializes uniformly.
+- **Upstream acceptance.** A contributed record can carry `coverage ∈ {complete, visible-only, partial, unknown}` and `observed_at`, shown by `inspect` and preserved by `to json`.
+
+### C-10 Native process isolation
+
+- **Contract.** `kuang_confinement_controls.yaml`: `native-confined` (rlimits, setsid, no_new_privs; no filesystem/network isolation), `native-isolated` `available: false`; #313.
+- **Limitation.** The component itself is T2, but a `process.exec` child (e.g. `pvesh`) runs native-confined with the user's authority outside the WASM sandbox.
+- **Affected.** local-pvesh and remote-pvesh threat models; T1 fallback (not adopted).
+- **Safe temporary behaviour.** T2 for the component (ADR-0009); local-pvesh not shipped.
+- **Upstream acceptance.** As #313.
+
+### C-11 Shared plugin conformance suite
+
+- **Contract.** Guidelines §10: "A central conformance suite is recommended as a subsequent Core/SDK work item". `ono-kuang-testhost` exists; guidelines F9 asks whether it counts as a mock.
+- **Limitation.** Each plugin repository must produce equivalent evidence itself.
+- **Safe temporary behaviour.** Repository-local gates (TESTING tiers 1–5).
+- **Upstream acceptance.** A versioned conformance runner that executes PSG/PVD checks against a packaged plugin and a real host, with a machine-readable report.
+
+### C-12 Grant expression and replacement
+
+- **Limitation (observed).** A second `grant capability <cap>` for the same package replaced the first (A00b notes); repeating `--scope key=value` kept only the last value; `--scope` takes a record but a record literal was refused as text. Manifest-derived grants can carry several values.
+- **Safe temporary behaviour.** Manifests declare the complete scope; documentation shows one grant per capability.
+- **Upstream acceptance.** The CLI can grant several values of one scope key in one command, and the replacement rule is documented.
+
+### C-13 `network.close` after host completion
+
+- **Limitation (observed).** `network.close` on a connection whose stream the host already completed is `runtime.protocol_violation` and quarantines the instance, although `network.close` is documented as idempotent.
+- **Safe temporary behaviour.** The plugin closes only connections whose stream has not completed.
+- **Upstream acceptance.** Closing an already-completed connection is a no-op, consistent with "Idempotent".
+
+### C-14 Risk classification of read-only provider commands
+
+- **Limitation (observed).** A command needing `network.connect` or `process.exec` must declare `risk: mutate` (K11P §6.6, ADR-1000), although the command only reads. The family boundary for writes is `provider.mutate`, which a read-only provider never requests.
+- **Consequence.** Help, explain and confirmation policy present the read-only inventory commands as mutating; PVD-06's "read-only release" is harder to communicate.
+- **Safe temporary behaviour.** Declare `risk: mutate` as required, and state in help and docs that the command performs only GET requests and requests no `provider.mutate`.
+- **Upstream acceptance.** A provider command's risk can reflect its effect on the external system (`read`) when it holds no `provider.mutate`, with transport risk shown separately.
+
+## 3. Deduplicated issue drafts (not filed)
+
+Searched on 2026-12-07: all 345 core issues (open and closed) by title for secret, credential, exec, timeout, kill, cancel, network, port, resolve, TLS, HTTP, request, remote, link, agent, identity, coverage, freshness, privilege, root, sudo, no_new_privs, conformance, plugin, wasm, grant, scope, quarantine, close. Related: #314, #313, #312 (open, Security Specification 01 S3/S2/S1), #279 (open, credential store for model providers), #276 (open, model-provider conformance), #203/#317/#327/#128 (closed). No existing issue covers C-01, C-03 (for plugins), C-05, C-07, C-08, C-09, C-11, C-12, C-13 or C-14.
+
+| Draft | Title | Covers | Labels (suggested) |
+|---|---|---|---|
+| D-C01 | `process.exec`: a cancelled or timed-out program keeps running, and a non-adapter package's argv is unscoped | C-01 | kuang, process, security |
+| D-C02 | Comment on #314: a provider needs a fixed read-only privileged invocation (`pvesh get … --output-format json`) without Ono running as root | C-02 | — (comment) |
+| D-C03 | KUANG/11 remote components (§31.39 `remote-component`) are parsed but not run | C-03 | kuang, remote |
+| D-C04 | Comment on #314 / #279: a provider needs a handle-consuming HTTPS credential path (`PVEAPIToken`) | C-04 | — (comment) |
+| D-C05 | `network.connect` `tls` and a broker-checkable HTTP request call for provider packages | C-05, C-06 | kuang, network |
+| D-C07 | `network.connect` grant without `ports` admits every port; resolved address is not checked | C-07 | kuang, network, security — *owner to decide private vs public* |
+| D-C08 | A contributed place kind cannot declare the `observation` identity tier | C-08 | spatial, kuang |
+| D-C09 | Coverage and freshness metadata for contributed objects | C-09 | provider, kuang |
+| D-C11 | Shared KUANG/11 plugin conformance runner | C-11 | kuang, plugins |
+| D-C12 | `grant capability`: several values for one scope key, and replacement semantics | C-12 | kuang, ux |
+| D-C13 | `network.close` on a completed connection quarantines the instance | C-13 | kuang, network |
+| D-C14 | Read-only provider commands must declare `risk: mutate` because of their transport capability | C-14 | kuang, permissions |
+
+Each draft's body is the corresponding §2 entry (contract, observed limitation with the evidence case ID, consequence, proposed capability, acceptance criteria), plus the reproduction script `spikes/transport-feasibility/scripts/spike-a-local-pvesh.sh` or `spike-b-https.sh` and the case ID.
