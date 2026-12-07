@@ -1,0 +1,20 @@
+[package]
+name = "ono-proxmox-https"
+description = "The `https-api` backend: TLS (rustls + ring) and HTTP/1.1 over an abstract byte transport, with the read-only route allowlist, deadlines and retry rules of SPEC F03/F10."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ono-provider-proxmox.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+
+[dev-dependencies]
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+
+[lints]
+workspace = true
