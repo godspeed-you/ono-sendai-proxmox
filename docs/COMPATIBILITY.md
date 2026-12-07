@@ -9,7 +9,8 @@ Pins decided in [ADR-0013](adr/0013-compatibility-pins.md); facts verified on 20
 | Core repository | https://github.com/godspeed-you/ono-sendai (MIT) | — |
 | Core pin | **v0.8.0** = `f31bd7a95e224b3670977c7b2374c21736ff68e9`, newest published stable release (GitHub "Latest", 2026-12-06) | **Development baseline** (ADR-0013, ADR-0017); release binary executed in the spikes |
 | Release baseline | A stable core release that resolves the release-blocking findings (DEPENDENCIES §0 "Release"); v0.9.0 is being finalized, a hardening release (tentatively v0.9.1) is planned | **Not yet chosen** (ADR-0017); every gate re-runs on it |
-| Unreleased line | `implementation-v090` (workspace 0.9.0), head `bd50cfd7` on 2026-12-07; KUANG/11 supervisor, policy, CLI host services and capability/permission contracts byte-identical to v0.8.0 | Not a pin; not assumed to add capabilities |
+| 0.9 line | Tag `v0.9.0` exists on `bd50cfd7` (no GitHub release object when checked, 2026-12-07); KUANG/11 supervisor, policy, CLI host services and capability/permission/protocol contracts byte-identical to v0.8.0 | Not adopted; not assumed to add capabilities (ADR-0017) |
+| Development-baseline runtime tested | ono 0.8.0 release binary, sha256 `ba7b0e73…7e75`; implementation `787d492`; component sha256 `85547576…3c04` | Gate run 2026-12-07 (`docs/evidence/v0.1.0/`) |
 | SDK / protocol / value crates | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value` by git `rev` = core pin; not on crates.io | Built for `wasm32-wasip2` (W-05) |
 | Host API | `kuang-host/11.3`; proposed manifest range `kuang_api: ">=11.3 <12"` | Verified in source; range to freeze at Phase A |
 | Manifest format | `kuang-package/2` (`/1` also read) | Verified |

@@ -26,9 +26,11 @@ Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing
 | C-09 | Coverage/freshness metadata | Debt (ADR-0012) | typed fields |
 | C-10 | Native process isolation | Not applicable to v0.1.0 (no child processes; component is T2) | — |
 | C-11 | Shared plugin conformance suite | Debt | repository-local gates |
-| C-12 | Grant expression and replacement | **Integ** verification item O-10: confirm that two instances on different hosts can hold grants at the same time (JIT consent or explicit grants); if not, F-G02 real-host multi-instance is blocked | document one explicit grant per destination |
+| C-12 | Grant expression and replacement | **Integ — confirmed 2026-12-07 (O-10 negative):** a second explicit grant, a multi-value `set permission` and a second interactive "always" consent each replace the previous `network.connect` grant; two endpoints cannot be granted at once on v0.8.0. Blocks the real/live multi-instance witness of F-G02; sequential re-granting works | user guide documents sequential granting |
 | C-13 | `network.close` after completion quarantines | Debt | never close a completed connection (F10) |
-| C-14 | Risk floor of read-only commands | **Resolved by design**: reads are contributed as target providers, which declare no capability and no risk (core ADR-1000); commands are not used for v0.1 reads | — |
+| C-14 | Risk floor of read-only commands | **Resolved by design, verified**: reads are target providers; `help get pve-vm` shows `risk read (declared by the contributing package)` | — |
+| C-15 | Host-side connect timeout of `network.connect` | **Spec conflict (owner decision D-12):** the call blocks in the host for up to 10 s (core `kuang_services.rs`); the plugin cannot enforce the frozen F10 "TCP connect ≤ 5 s". F-G08 FAIL | none possible without a core deadline parameter |
+| C-16 | `unsafe-libyaml` unmaintained (RUSTSEC-2024-0449) via core `ono-value` | Debt (not a vulnerability); `deny.toml` exception with reason; re-evaluate at the release baseline | — |
 
 No entry is a development blocker for v0.1.0. Spec blockers are listed in §0.1 and the final readiness review.
 
@@ -208,4 +210,13 @@ Each draft's body is the corresponding §2 entry (contract, observed limitation 
 ## 4. Confidential security triage
 
 The scope-enforcement findings behind C-07 (and one related source observation) are handled confidentially. A triage dossier with evidence, reproduction instructions, affected versions and suggested remediation was prepared for the owner **outside this repository** and has not been published or filed. The core repository has GitHub private vulnerability reporting enabled; filing and disclosure are the owner's decisions. The findings are present in the core v0.9.0 candidate as well as v0.8.0; the owner was advised to triage them before tagging v0.9.0. Public documents in this repository add no further detail.
+
+### C-15 Host-side connect timeout
+
+- **Contract.** `network.connect` (`protocol.v1.yaml`) has no deadline parameter.
+- **Limitation (source).** The CLI host wraps `TcpStream::connect` in a fixed 10 s timeout (`kuang_services.rs`); the host call blocks the component until it returns.
+- **Affected.** v0.1 F10 ("TCP connect ≤ 5 s, enforced by plugin deadline"), F-G08.
+- **Consequence.** Against a black-holed endpoint a read takes up to 10 s before `provider.unavailable [unreachable]`; the invocation deadline (30 s) still bounds the whole call.
+- **Options for the owner (D-12).** Amend F10 to the host's connect timeout for the v0.8.0 line, or keep F10 and treat C-15 as a release blocker until core offers a connect deadline.
+- **Upstream acceptance.** `network.connect` accepts a deadline (or uses the invocation's remaining deadline) and answers within it.
 

@@ -13,7 +13,30 @@ No implementation exists. The following are intended release scopes, not support
 | Pools/HA/firewall/SDN | unspecified | unspecified | unspecified | unspecified | — |
 | Cross-system identity | future v0.6 | future | future | n/a | — |
 
-For every acceptance ID in the active spec, add a row at implementation time: ID, status, candidate SHA, test path/command, evidence, coverage limitations. Unsupported is not failure if outside declared scope. All IDs currently NOT RUN.
+## v0.1.0 acceptance status (development baseline, implementation `787d492`)
+
+Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/README.md). A PASS here is a development-baseline PASS; every gate re-runs on the release baseline (ADR-0017).
+
+| Gate | Status | Reason if not PASS |
+|---|---|---|
+| F-G00 | BLOCKED | release baseline not chosen; O-07 |
+| F-G01 | NOT RUN | contract tier not run (real tier PASS) |
+| F-G02 | BLOCKED | core C-12 (O-10 negative); lab |
+| F-G03 | BLOCKED | lab (fixture and real PASS; contract NOT RUN) |
+| F-G04 | BLOCKED | lab (real PASS; contract NOT RUN) |
+| F-G05 | BLOCKED | lab (unit, fixture, real PASS) |
+| F-G06 | BLOCKED | lab (fixture, real PASS) |
+| F-G07 | PASS | — |
+| F-G08 | FAIL | connect budget ≤ 5 s not enforceable (C-15, D-12); all other budgets met |
+| F-G09 | BLOCKED | lab (real PASS) |
+| F-G10 | BLOCKED | lab |
+| F-G11 | NOT RUN | CI tier (all local checks and signing PASS) |
+| F-G12 | BLOCKED | release baseline |
+| F-G13 | PASS | — |
+| F-G14 | BLOCKED | lab (fixture, real PASS) |
+| F-G15 | BLOCKED | C-07, D-04, D-10, authorization |
+
+Requirement implementation (F01–F16): all implemented in code with tests, except F10's connect budget (C-15) and the coexisting multi-instance grants of F02 (core C-12, documented sequential workaround).
 
 ## Guideline and profile traceability (PSG-070)
 
