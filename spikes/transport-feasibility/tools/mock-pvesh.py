@@ -36,4 +36,11 @@ files = {"/cluster/resources": "cluster-resources.json", "/cluster/status": "clu
          "/nodes": "nodes.json", "/storage": "storage.json"}
 if sys.argv[2] not in files:
     print("no such path (mock)", file=sys.stderr); sys.exit(2)
-sys.stdout.write(json.dumps(json.load(open(os.path.join(FIXTURES, files[sys.argv[2]])))) + "\n")
+data = json.load(open(os.path.join(FIXTURES, files[sys.argv[2]])))
+if MODE in ("recreated", "deleted") and sys.argv[2] == "/cluster/resources":
+    # Spike C: VM 100 was deleted, and (recreated) a different VM was created with the same VMID.
+    data = [r for r in data if r.get("id") != "qemu/100"]
+    if MODE == "recreated":
+        data.append({"id": "qemu/100", "type": "qemu", "vmid": 100, "node": "pve1",
+                     "name": "replacement-vm", "status": "stopped", "template": 0})
+sys.stdout.write(json.dumps(data) + "\n")

@@ -59,6 +59,7 @@ fn main() {
             ],
         ))
         .command(&format!("{PACKAGE}.command.pvesh-get"), pvesh_get)
+        .provider("pvespike-observation", provide_observations)
         .command(&format!("{PACKAGE}.command.https-get"), https_get)
         .run();
 }
@@ -73,6 +74,18 @@ fn pvesh_get(ctx: &mut Ctx<'_>) -> Outcome {
     let program = text(ctx, "program", "/usr/bin/pvesh");
     let timeout = Duration::from_millis(int(ctx, "timeout_ms", 5000));
     let max_bytes = usize::try_from(int(ctx, "max_bytes", 16_777_216)).unwrap_or(usize::MAX);
+    pvesh_read(ctx, path, &program, timeout, max_bytes)
+}
+
+/// Spike C: the target provider the host calls to (re-)enumerate places. The host passes no
+/// options on re-resolution, so the route and program are fixed here.
+const SPIKE_C_PROGRAM: &str = "/tmp/pvespike-c/mock-pvesh";
+
+fn provide_observations(ctx: &mut Ctx<'_>) -> Outcome {
+    pvesh_read(ctx, "/cluster/resources", SPIKE_C_PROGRAM, Duration::from_millis(5000), 16_777_216)
+}
+
+fn pvesh_read(ctx: &mut Ctx<'_>, path: &'static str, program: &str, timeout: Duration, max_bytes: usize) -> Outcome {
     let started = Instant::now();
     let exec = match ctx.host_call(
         "process.exec",
@@ -426,7 +439,9 @@ fn obs_schema() -> SchemaContribution {
         id: OBS.into(),
         name: "PveSpikeObservation".into(),
         summary: "Spike observation.".into(),
-        identity: vec!["locator".into()],
+        // Feature `no-identity` (Spike C): a schema without identity fields, so the host does not
+        // turn the target into a kind of place (core session.rs: "stays a `get` and no more").
+        identity: if cfg!(feature = "no-identity") { Vec::new() } else { vec!["locator".into()] },
         fields: vec![
             field("kind", "string", false),
             field("locator", "string", false),

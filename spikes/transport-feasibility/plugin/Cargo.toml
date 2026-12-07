@@ -17,3 +17,7 @@ ono-value.workspace = true
 serde_json.workspace = true
 rustls.workspace = true
 rustls-pki-types.workspace = true
+
+[features]
+# Spike C: build the observation schema without identity fields.
+no-identity = []

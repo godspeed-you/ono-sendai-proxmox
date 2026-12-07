@@ -1,0 +1,33 @@
+# Spike C run 2026-12-07T18:43:46Z — ono: ono 0.8.0
+## variant: identity  (component sha256 4486770cd0fd9a90af1830e803d9bfd19353ffe43aa2882e251c5620fdf43f1b)
+[{"status":"success"}]
+[exit=0]
+### C1-identity — enter VM qemu/100, then VM 100 is deleted and a DIFFERENT VM is created with VMID 100
+[{"capability":"process.exec"}]
+[{"spatial_id":"ono:lifetime:9fcca11531f3c2bb351a0a1822ab6390","name":"web-01","identity_tier":"lifetime","lifetime":{"tier":"lifetime","first_observed":"2026-12-07T18:43:48.088554915Z","last_observed":"2026-12-07T18:43:48.091534344Z","ended":null},"tombstone":null}]
+[{"spatial_id":"ono:lifetime:9fcca11531f3c2bb351a0a1822ab6390","name":"replacement-vm","identity_tier":"lifetime","lifetime":{"tier":"lifetime","first_observed":"2026-12-07T18:43:48.088554915Z","last_observed":"2026-12-07T18:43:48.121462765Z","ended":null},"tombstone":null}]
+[exit=0]
+### C2-identity — enter VM qemu/100, then VM 100 is deleted (no replacement)
+[{"capability":"process.exec"}]
+[{"spatial_id":"ono:lifetime:9fcca11531f3c2bb351a0a1822ab6390","name":"web-01","identity_tier":"lifetime","lifetime":{"tier":"lifetime","first_observed":"2026-12-07T18:43:48.23811572Z","last_observed":"2026-12-07T18:43:48.24099824Z","ended":null},"tombstone":null}]
+[{"spatial_id":"ono:lifetime:9fcca11531f3c2bb351a0a1822ab6390","name":"web-01","identity_tier":"lifetime","lifetime":{"tier":"lifetime","first_observed":"2026-12-07T18:43:48.23811572Z","last_observed":"2026-12-07T18:43:48.24099824Z","ended":"2026-12-07T18:43:48.271567116Z"},"tombstone":{"state":"removed 0s ago","removed_at":"2026-12-07T18:43:48.271567116Z","age":"0ns","replacement":null,"replacement_via":null}}]
+[exit=0]
+
+## variant: no-identity  (component sha256 c638598152e201b7e32ff82db71d66229b16a7df2800541d87df37b41c78e812)
+[{"status":"success"}]
+[exit=0]
+### C1-no-identity — enter VM qemu/100, then VM 100 is deleted and a DIFFERENT VM is created with VMID 100
+[{"capability":"process.exec"}]
+ono: error: Ono-Sendai-E1003 spatial.not_enterable `io.github.godspeed-you.pvespike.observation/1` is a value, not a place: the spatial geography holds no PveSpikeObservation (spec v0.4 §7, §37.2)
+  help: `find place <text>` finds the places this shell can enter (spec v0.4 §6.8)
+[{"spatial_id":"ono:stable:241accd898e18ecb3852398a06e31a68","name":"SYSTEM","identity_tier":"stable","lifetime":null,"tombstone":null}]
+[{"spatial_id":"ono:stable:241accd898e18ecb3852398a06e31a68","name":"SYSTEM","identity_tier":"stable","lifetime":null,"tombstone":null}]
+[exit=0]
+### C2-no-identity — enter VM qemu/100, then VM 100 is deleted (no replacement)
+[{"capability":"process.exec"}]
+ono: error: Ono-Sendai-E1003 spatial.not_enterable `io.github.godspeed-you.pvespike.observation/1` is a value, not a place: the spatial geography holds no PveSpikeObservation (spec v0.4 §7, §37.2)
+  help: `find place <text>` finds the places this shell can enter (spec v0.4 §6.8)
+[{"spatial_id":"ono:stable:241accd898e18ecb3852398a06e31a68","name":"SYSTEM","identity_tier":"stable","lifetime":null,"tombstone":null}]
+[{"spatial_id":"ono:stable:241accd898e18ecb3852398a06e31a68","name":"SYSTEM","identity_tier":"stable","lifetime":null,"tombstone":null}]
+[exit=0]
+

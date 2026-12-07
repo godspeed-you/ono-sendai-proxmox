@@ -4,7 +4,7 @@
 set -euo pipefail
 out="$1/bin"; here="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$out"
-for mode in normal hang flood fail sudo-probe; do
+for mode in normal hang flood fail sudo-probe recreated deleted; do
   sed -e "s|@MODE@|$mode|" -e "s|@FIXTURES@|$here/fixtures|" "$here/tools/mock-pvesh.py" > "$out/mock-pvesh-$mode"
   chmod 0755 "$out/mock-pvesh-$mode"
 done
