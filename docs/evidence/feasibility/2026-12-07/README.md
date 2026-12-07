@@ -9,6 +9,7 @@ Labels: **OBSERVED** = behaviour seen in the real Ono runtime in this run. **MOC
 | [environment.md](environment.md) | Host, toolchain, digests, what was and was not real |
 | [spike-a-local-pvesh.txt](spike-a-local-pvesh.txt) | Spike A transcript (cases A00–A14) |
 | [spike-b-https.txt](spike-b-https.txt) | Spike B transcript (cases B00–B20) |
+| [spike-c-identity.txt](spike-c-identity.txt) | Spike C transcript (cases C1/C2, two schema variants) |
 | [unit-tests.txt](unit-tests.txt) | Native unit tests of the shared transport-independent code |
 | [cargo-audit.txt](cargo-audit.txt) | Dependency audit of the spike lockfile |
 | [wasm-toolchain.md](wasm-toolchain.md) | WASM / TLS toolchain probes W-01–W-08 |
@@ -56,6 +57,18 @@ Labels: **OBSERVED** = behaviour seen in the real Ono runtime in this run. **MOC
 | B17 | Server-side view | Only GETs, only allowlisted paths, token present and matching; never logged. | LOCAL-TLS |
 | B18, B19 | Canary secret in transcript, server log, Ono state/audit/history | 0 occurrences. | OBSERVED |
 | B20 | Audit | The broker records `network.connect` with `{host, port, protocol}` — the destination only; it cannot see HTTP. | OBSERVED |
+
+## Spike C — identity guarantees of contributed targets (added in the final specification phase)
+
+Real runtime (ono 0.8.0, T2); **mock `pvesh`**. The spike component gained a target provider (the host's re-resolution path) and mock modes `recreated` / `deleted`. Variant `identity`: schema identity `[locator]` (e.g. `qemu/100`); variant `no-identity`: no identity fields. Host names in the transcript are redacted to `<host>`.
+
+| Case | Question | Result | Label |
+|---|---|---|---|
+| C1-identity | VM 100 entered; VM 100 deleted and a different VM created with VMID 100; `look` again | **Same place** (`ono:lifetime:…`, unchanged `first_observed`, `ended: null`) now named `replacement-vm`: the host asserts lifetime continuity across a recreate | OBSERVED + MOCK |
+| C2-identity | VM 100 entered; VM 100 deleted | Tombstone (`removed`, `ended` set) — correct | OBSERVED + MOCK |
+| C1/C2-no-identity | `… \| enter` on a record of an identity-less schema | `spatial.not_enterable … is a value, not a place`: no place, no identity claim | OBSERVED |
+
+Source facts used with this evidence (core v0.8.0): contributed place kinds are hard-coded `lifetime`; a target becomes a kind of place exactly when its schema declares identity fields; re-resolution re-enumerates the target without options and matches identity projections; a read error keeps the last record; pins re-resolve by display name in a new session.
 
 ## Observed during development of the spike (not re-run as a case)
 

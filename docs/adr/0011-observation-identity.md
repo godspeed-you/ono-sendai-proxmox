@@ -2,6 +2,7 @@
 
 Date: 2026-12-07
 Status: Accepted, with a recorded spec deviation against the host's fixed `lifetime` tier for contributed places (DEPENDENCIES C-08)
+Refined by: ADR-0020 (v0.1.0 declares no host place identity; stale-reference rules apply from v0.2).
 
 ## Context
 

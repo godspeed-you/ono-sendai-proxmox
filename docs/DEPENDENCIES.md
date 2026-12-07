@@ -9,7 +9,37 @@ Classification per backend:
 - **DEGRADED** — a documented safe temporary behaviour exists; the limitation is visible to operators and in COVERAGE.
 - **N/A** — the backend does not need it.
 
-## 1. Summary
+## 0. Classification for the accepted scope (D-11: https-api only, T2) — 2026-12-07
+
+Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing the v0.1.0 specification; **Integ** = blocks controlled integration testing on the development baseline (core v0.8.0); **Release** = blocks public release (requires a stable core release that resolves it, ADR-0017); **Debt** = non-blocking architectural debt with an accepted, documented residual risk (a residual risk is not a control); **Deferred** = needed only by a deferred backend.
+
+| ID | Capability | v0.1.0 (https-api) | Plugin-side measure (never equivalent to a core boundary) |
+|---|---|---|---|
+| C-01 | Restricted process execution | Deferred (local/remote-pvesh) | none needed: no `process.exec` |
+| C-02 | Privilege mediation | Deferred | — |
+| C-03 | Plugin remote execution context | Deferred | — |
+| C-04 | Credential mediation | Debt (ADR-0007 residual risk: token in component memory) | strict token file handling, canary tests |
+| C-05 | Brokered TLS / HTTP | Debt (ADR-0008, ADR-0019) | in-component TLS, mandatory verification |
+| C-06 | Host-enforced HTTP operation policy | Debt (ADR-0010) | GET-only and route allowlist in code; audit-only token |
+| C-07 | `network.connect` scope enforcement | **Release** (confidential triage, §4) | manifest never requests an install-time network grant; every grant names exact host and port; tests show broker refusals for other hosts/ports |
+| C-08 | Identity tier of contributed places (and name-based pin rebinding) | v0.1: avoided by design; v0.2: Spec + Dev blocker (§0.1) | identity-less schemas (ADR-0020) |
+| C-09 | Coverage/freshness metadata | Debt (ADR-0012) | typed fields |
+| C-10 | Native process isolation | Not applicable to v0.1.0 (no child processes; component is T2) | — |
+| C-11 | Shared plugin conformance suite | Debt | repository-local gates |
+| C-12 | Grant expression and replacement | **Integ** verification item O-10: confirm that two instances on different hosts can hold grants at the same time (JIT consent or explicit grants); if not, F-G02 real-host multi-instance is blocked | document one explicit grant per destination |
+| C-13 | `network.close` after completion quarantines | Debt | never close a completed connection (F10) |
+| C-14 | Risk floor of read-only commands | **Resolved by design**: reads are contributed as target providers, which declare no capability and no risk (core ADR-1000); commands are not used for v0.1 reads | — |
+
+No entry is a development blocker for v0.1.0. Spec blockers are listed in §0.1 and the final readiness review.
+
+### 0.1 C-08 classification
+
+| Release | Class | Reason |
+|---|---|---|
+| v0.1.0 | **Not a blocker** — avoided by design (ADR-0020) | Schemas declare no identity fields, so the host creates no places and makes no identity claim (Spike C: `spatial.not_enterable`). Native locators stay inspectable fields with `identity_assurance: locator-only`. |
+| v0.2.0 | **Spec blocker and development blocker for spatial features** | Places need identity fields; core fixes them at `lifetime`; Spike C shows a recreated VMID absorbed as the same place, and pins re-resolve by display name. No v0.1/v0.2 route provides a generation discriminator for every family. |
+
+## 1. Summary (backend-neutral, 2026-12-07 feasibility phase)
 
 | ID | Capability | local-pvesh | https-api | remote-pvesh | Existing core issue |
 |---|---|---|---|---|---|
@@ -19,7 +49,7 @@ Classification per backend:
 | C-04 | Credential mediation (secret store + handle-consuming call) | N/A | DEGRADED | BLOCKING | #314, #279 |
 | C-05 | Brokered TLS (`tls` protocol of `network.connect`) and/or brokered HTTP | N/A | DEGRADED | N/A | none — draft D-C05 |
 | C-06 | Host-enforced HTTP operation policy (method + path) | N/A | DEGRADED | N/A | #314 (partial: operation policy) — draft D-C05 covers the HTTP part |
-| C-07 | `network.connect` scope semantics: absent `ports`, resolved address | N/A | DEGRADED | N/A | none — draft D-C07 |
+| C-07 | `network.connect` scope enforcement (confidential triage, §4) | N/A | DEGRADED (now: release blocker, §0) | N/A | confidential — no public draft |
 | C-08 | Per-object identity assurance / contributed identity tier | DEGRADED (v0.1), BLOCKING (v0.2) | DEGRADED (v0.1), BLOCKING (v0.2) | same | none — draft D-C08 |
 | C-09 | Coverage and freshness metadata for contributed objects | DEGRADED | DEGRADED | DEGRADED | none — draft D-C09 |
 | C-10 | Native process isolation (`native-isolated` tier) | DEGRADED (child of `process.exec` is native-confined) | N/A at T2 | DEGRADED | #313 |
@@ -35,7 +65,7 @@ Each entry: existing contract → actual limitation → affected requirements �
 ### C-01 Restricted process execution
 
 - **Contract.** `process.exec` (`protocol.v1.yaml`), scope `programs` (path-glob, broker) and `executables` (broker); `argv_policy: declared-invocations-only` exists only for adapter packages (spec v0.3 §1.22).
-- **Limitation (observed, Spike A).** The broker checks the resolved program path only; a non-adapter package passes any argv (A14). Cancelling the exec stream does not stop the program — it runs until the shell exits (A09b/A09c). No host-side exec deadline. stderr lines of the child were not delivered to the component (A08). Output is line-based, 64 KiB per piece.
+- **Limitation (observed, Spike A; source).** The child's stderr is redirected to `/dev/null` by the shared spawn path and its package-supplied environment is replaced by the sandbox's fixed `PATH`/`HOME`/`LC_ALL`/`TZ` (core `sandbox.rs` `apply`). The broker checks the resolved program path only; a non-adapter package passes any argv (A14). Cancelling the exec stream does not stop the program — it runs until the shell exits (A09b/A09c). No host-side exec deadline. stderr lines of the child were not delivered to the component (A08). Output is line-based, 64 KiB per piece.
 - **Affected.** F03-L, F10, F12; S02 for local-pvesh.
 - **Security consequence.** Every argv restriction for `pvesh` is plugin code; a plugin defect could issue any `pvesh` call the executing identity permits — with `pvesh`, that is root@pam (P-01, P-02). A hung `pvesh` holds resources for the session's lifetime.
 - **Safe temporary behaviour.** Do not ship `local-pvesh`. The spike keeps the plugin-side allowlist, deadline and ceiling as defence in depth only.
@@ -92,24 +122,21 @@ Each entry: existing contract → actual limitation → affected requirements �
 - **Proposed capability.** With C-05: a brokered HTTP call whose method and path template are a broker-enforced scope.
 - **Upstream acceptance.** A request whose method or path is outside the granted scope is refused by the host and audited with method and path template.
 
-### C-07 `network.connect` scope semantics
+### C-07 `network.connect` scope enforcement
 
-- **Contract.** `capabilities.v1.yaml`: `hosts` "checked against the resolved address at connect time as well as the requested name"; `ports` "Absent means no port, which denies the capability in practice".
-- **Limitation (observed + source).** A grant derived from a manifest that names `hosts` but no `ports` admitted a connection to an arbitrary port (B01b); the supervisor's scope matcher admits every value when a key is absent. The host check is on the requested name only; no code resolves and compares the address (B08 shows name matching; source search found no resolution in the check path). The CLI host then resolves the name itself.
-- **Affected.** F03-H, F12.
-- **Security consequence.** A grant is broader than the contract promises (any port on the granted host), and DNS changes between check and connect are not detected.
-- **Safe temporary behaviour.** The manifest always declares explicit `ports` (8006) and an explicit host list; the plugin connects only to the configured instance endpoint; documentation tells operators to grant `hosts` and `ports` explicitly.
-- **Proposed capability.** Implement the contract, or amend the contract to match the implementation by ADR.
-- **Upstream acceptance.** (1) A grant without `ports` refuses every port. (2) A connection whose resolved address is not covered by the grant is refused, with a test using a controlled resolver.
-- **Note.** This is a security-relevant divergence between contract and implementation. The maintainer should decide whether to report it through core's private security process rather than a public issue.
+- **Contract.** `capabilities.v1.yaml` `network.connect` scope keys `hosts` and `ports` (enforcement level `broker`).
+- **Limitation.** The feasibility spike observed that scope enforcement does not match the documented contract in certain grant shapes (spike B01b, B08, recorded before confidential handling was requested). Further detail is withheld here and handled through **confidential security triage** owned by the core owner (§4).
+- **Affected.** F03, F04, F12; the T2 network boundary of this package.
+- **Safe temporary behaviour (plugin side; not a core boundary).** The package never relies on an install-time network grant: `network.connect` is requested with phase `jit`/`explicit`, and every grant names an exact host and port (F04). Tests demonstrate broker refusals for other hosts and ports.
+- **Classification.** Public release blocker until a stable core release resolves the finding (ADR-0017).
 
 ### C-08 Per-object identity assurance and contributed identity tier
 
 - **Contract.** `spatial.yaml` identity tiers `stable` / `lifetime` / `observation`; external-system-provider §11.1–§11.3 (tombstones, no automatic rebinding).
-- **Limitation (source).** `contributed_types.identity_tier`: "Always `lifetime`" — a package cannot declare `observation`, and there is no per-object assurance field.
+- **Limitation (source + Spike C).** `contributed_types.identity_tier`: "Always `lifetime`" — a package cannot declare `observation`, and there is no per-object assurance field. A target becomes a kind of place exactly when its schema has identity fields; re-resolution matches identity projections (Spike C1: a recreated VMID is absorbed as the same place); pins re-resolve by display name in a new session.
 - **Affected.** F05, F06 (v0.1, degraded); S04, S-G04, S-G10 (v0.2, blocking).
 - **Security consequence.** The host treats a PVE guest place keyed by `(instance, kind, vmid)` as lifetime-stable. A deleted-and-recreated VMID would be presented as the same place — exactly the silent rebinding ADR-0002 forbids.
-- **Safe temporary behaviour.** v0.1: identity assurance exposed as typed schema fields (`identity_assurance: locator-only`) and in `identity_doc`; no navigation claims. v0.2: S04 gate stays BLOCKED until the host can represent observation-tier places or a verified incarnation signal exists for every family (ADR-0011).
+- **Safe temporary behaviour.** v0.1: identity-less schemas, so no places and no host identity claim (ADR-0020); identity assurance exposed as typed fields (`identity_doc` has no runtime effect). v0.2: S04 gate stays BLOCKED until the host can represent observation-tier places or a verified incarnation signal exists for every family (ADR-0011).
 - **Proposed capability.** A contributed target may declare `identity_tier: observation` (weakening is always allowed per §10.1), and the host then refuses to re-enter an old place reference without re-selection.
 - **Upstream acceptance.** A contributed place of an `observation`-tier kind is not re-resolved by identity after the session that observed it; `enter` on a stale reference answers a stale/tombstone refusal; test with delete/recreate of the same identity fields.
 
@@ -154,7 +181,7 @@ Each entry: existing contract → actual limitation → affected requirements �
 
 - **Limitation (observed).** A command needing `network.connect` or `process.exec` must declare `risk: mutate` (K11P §6.6, ADR-1000), although the command only reads. The family boundary for writes is `provider.mutate`, which a read-only provider never requests.
 - **Consequence.** Help, explain and confirmation policy present the read-only inventory commands as mutating; PVD-06's "read-only release" is harder to communicate.
-- **Safe temporary behaviour.** Declare `risk: mutate` as required, and state in help and docs that the command performs only GET requests and requests no `provider.mutate`.
+- **Resolution for this package.** v0.1 reads are contributed as target providers, which declare no capability and therefore no risk (core ADR-1000); no command is contributed. `mutate` would in any case not prompt (core ADR-1001).
 - **Upstream acceptance.** A provider command's risk can reflect its effect on the external system (`read`) when it holds no `provider.mutate`, with transport risk shown separately.
 
 ## 3. Deduplicated issue drafts (not filed)
@@ -168,7 +195,7 @@ Searched on 2026-12-07: all 345 core issues (open and closed) by title for secre
 | D-C03 | KUANG/11 remote components (§31.39 `remote-component`) are parsed but not run | C-03 | kuang, remote |
 | D-C04 | Comment on #314 / #279: a provider needs a handle-consuming HTTPS credential path (`PVEAPIToken`) | C-04 | — (comment) |
 | D-C05 | `network.connect` `tls` and a broker-checkable HTTP request call for provider packages | C-05, C-06 | kuang, network |
-| D-C07 | `network.connect` grant without `ports` admits every port; resolved address is not checked | C-07 | kuang, network, security — *owner to decide private vs public* |
+| D-C07 | *withdrawn from public drafts — confidential security triage (§4)* | C-07 | — |
 | D-C08 | A contributed place kind cannot declare the `observation` identity tier | C-08 | spatial, kuang |
 | D-C09 | Coverage and freshness metadata for contributed objects | C-09 | provider, kuang |
 | D-C11 | Shared KUANG/11 plugin conformance runner | C-11 | kuang, plugins |
@@ -177,3 +204,8 @@ Searched on 2026-12-07: all 345 core issues (open and closed) by title for secre
 | D-C14 | Read-only provider commands must declare `risk: mutate` because of their transport capability | C-14 | kuang, permissions |
 
 Each draft's body is the corresponding §2 entry (contract, observed limitation with the evidence case ID, consequence, proposed capability, acceptance criteria), plus the reproduction script `spikes/transport-feasibility/scripts/spike-a-local-pvesh.sh` or `spike-b-https.sh` and the case ID.
+
+## 4. Confidential security triage
+
+The scope-enforcement findings behind C-07 (and one related source observation) are handled confidentially. A triage dossier with evidence, reproduction instructions, affected versions and suggested remediation was prepared for the owner **outside this repository** and has not been published or filed. The core repository has GitHub private vulnerability reporting enabled; filing and disclosure are the owner's decisions. The findings are present in the core v0.9.0 candidate as well as v0.8.0; the owner was advised to triage them before tagging v0.9.0. Public documents in this repository add no further detail.
+

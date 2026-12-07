@@ -1,7 +1,7 @@
 # ADR-0016: Release strategy — https-api first (recommendation)
 
 Date: 2026-12-07
-Status: **Proposed** — the backend shipped first is an owner decision (STATE D-11)
+Status: **Accepted** by the owner on 2026-12-07 (D-11): strategy B. v0.1.0 ships exclusively the `https-api` backend; T2 WASM is mandatory; no native T1 fallback; `local-pvesh` and `remote-pvesh` remain in the architecture, deferred until their core capabilities exist; no implicit backend fallback ever.
 
 ## Options
 
@@ -20,6 +20,10 @@ A. local-pvesh first · B. https-api first · C. both in v0.1.0 · D. defer unti
 
 This is not chosen because https-api is easier: local-pvesh is simpler to code (no TLS) and was rejected for its privilege and enforcement properties.
 
+## Decision (owner, 2026-12-07)
+
+Strategy B accepted. The v0.1.0 specification drops the conditional local-pvesh requirements from the release scope and keeps them as deferred requirements (DR-L01…DR-L04 in the v0.1.0 SPEC appendix) with their rationale. The backend abstraction stays (ADR-0006), but no unused backend is implemented.
+
 ## Verification
 
-Owner decision recorded in STATE; v0.1 Phase A freezes the conditional F03-H/F04-H requirements as active and F03-L/F04-L as deferred.
+F-G13 (backend selection) with `https-api` as the only supported value; an instance naming `local-pvesh` or `remote-pvesh` is refused at validation.

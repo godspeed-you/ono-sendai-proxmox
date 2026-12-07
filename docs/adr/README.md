@@ -1,6 +1,6 @@
 # Architecture decision records
 
-ADRs 0001–0004 are proposed for maintainer adoption and amended by later ADRs as noted in each; ADR-0005 to ADR-0015 are accepted; ADR-0016 is proposed and awaits the owner's backend decision; accepted status must be recorded before freeze. Subsequent ADRs use sequential identifiers; never rewrite history to erase superseded decisions.
+ADRs 0001–0004 are proposed for maintainer adoption and amended by later ADRs as noted in each; ADR-0005 to ADR-0022 are accepted (ADR-0016 by owner decision D-11 on 2026-12-07); accepted status must be recorded before freeze. Subsequent ADRs use sequential identifiers; never rewrite history to erase superseded decisions.
 
 - [0001: External provider boundary](0001-provider-boundary.md)
 - [0002: Identity and visibility](0002-identity-visibility.md)
@@ -17,6 +17,12 @@ ADRs 0001–0004 are proposed for maintainer adoption and amended by later ADRs 
 - [0013: Core, SDK and guideline pins](0013-compatibility-pins.md) — Accepted
 - [0014: Package identity and naming](0014-package-identity.md) — Accepted
 - [0015: Containment, dependencies and navigation](0015-navigation-mapping.md) — Accepted as design
-- [0016: Release strategy — https-api first](0016-release-strategy.md) — Proposed (owner decision)
+- [0016: Release strategy — https-api first](0016-release-strategy.md) — Accepted (owner, D-11)
+- [0017: Core baseline and release sequencing](0017-core-baseline-and-release-sequencing.md) — Accepted
+- [0018: Release signing and verification](0018-release-signing-and-verification.md) — Accepted (D-04)
+- [0019: TLS crypto provider for the WASM component](0019-tls-crypto-provider.md) — Accepted
+- [0020: v0.1.0 declares no host place identity](0020-v010-no-host-place-identity.md) — Accepted
+- [0021: Instance configuration file and credential layout](0021-instance-configuration.md) — Accepted
+- [0022: Network permission model](0022-network-permission-model.md) — Accepted
 
 Template: title, date, status, context, decision, alternatives, consequences, verification, related requirement IDs, supersedes/superseded by.

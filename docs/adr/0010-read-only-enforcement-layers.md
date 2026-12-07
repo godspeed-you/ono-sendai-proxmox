@@ -2,6 +2,7 @@
 
 Date: 2026-12-07
 Status: Accepted (supersedes in part ADR-0003, whose decisions stand but whose wording implied broker enforcement of GET-only)
+Refined by: ADR-0022 (network grants are JIT or explicit, exact host and port, never install-time).
 
 ## Decision
 

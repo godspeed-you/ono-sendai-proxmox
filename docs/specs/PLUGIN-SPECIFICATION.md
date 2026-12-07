@@ -1,195 +1,159 @@
 # Ono-Sendai Proxmox — Plugin Specification
 
-Cross-release plugin specification following the KUANG/11 Specification Template of Guidelines 0.2.0. It is the stable plugin-level design. The per-release specifications ([v0.1.0](v0.1.0-foundation/SPEC.md), [v0.2.0](v0.2.0-spatial/SPEC.md)) carry the normative requirement IDs and acceptance gates. Where this document and a release spec differ, the release spec governs its release and this document is corrected.
+Cross-release plugin specification per the KUANG/11 Specification Template (Guidelines 0.2.0). Release requirements and gates live in the release specifications ([v0.1.0](v0.1.0-foundation/SPEC.md), [v0.2.0](v0.2.0-spatial/SPEC.md)); where they differ, the release spec governs its release and this document is corrected.
 
 | Metadata | Value |
 |---|---|
 | Package ID / repository | `io.github.godspeed-you.proxmox` / https://github.com/godspeed-you/ono-sendai-proxmox |
-| Specification version / status | 0.2.0-draft / Draft — reconciled 2026-12-07, not frozen |
-| Owner / reviewers | Repository owner / not yet reviewed |
-| Target plugin releases | v0.1.0 (discovery), v0.2.0 (spatial); later releases are planning hypotheses ([ROADMAP](../ROADMAP.md)) |
+| Specification version / status | 0.3.0-draft / final specification candidate for v0.1.0 — **not frozen** (owner approval required) |
+| Owner / reviewers | Repository owner; owner decisions D-03, D-04, D-10, D-11 recorded 2026-12-07; freeze review pending |
+| Target plugin releases | v0.1.0 HTTPS Foundation & Discovery; v0.2.0 Spatial Integration (blocked on core C-08); later per [ROADMAP](../ROADMAP.md) |
 | Guidelines revision | 0.2.0, Ono-Sendai commit `b4e0f2f9769ee3a38201caa35243203f052c35ae` |
-| Core minimum / tested versions | `v0.8.0` (`f31bd7a9`) / feasibility only: ono 0.8.0 release binary, 2026-12-07 spikes — no release test yet |
-| Core contract baseline | tag `v0.8.0`; `kuang-host/11.3`; `kuang-package/2`; SDK crates by git rev; ADR-0013 |
-| Conformance profiles | PVD (all releases); EXE, ANA, VIS, AUT, AIM not applicable in v0.1/v0.2 (§3) |
-| Isolation tier / execution tier / platforms | T2 `wasm-component` / `wasm` (ADR-0009); `wasm32-wasip2` artifact; host platforms claimed only when tested |
+| Core minimum / tested versions | Development baseline core v0.8.0 (`f31bd7a9`); release baseline: stable core resolving the release-blocking findings, not yet chosen (ADR-0017). Tested: feasibility spikes only |
+| Core contract baseline | tag `v0.8.0`; `kuang-host/11.3`; `kuang-package/2`; SDK crates by git rev (ADR-0013) |
+| Conformance profiles | PVD; EXE/ANA/VIS/AUT/AIM not applicable to v0.1/v0.2 (§3) |
+| Isolation tier / execution tier / platforms | T2 `wasm-component` / `wasm` (mandatory, D-11; ADR-0009); `wasm32-wasip2`; host platforms claimed only when tested (initially linux-amd64) |
 
 ## 1. Product intent (PSG-001)
 
-Operators of Proxmox VE work across the web UI, `pvesh`, `qm`/`pct` and ad-hoc scripts. Each returns text or JSON that is hard to compose with other systems, to filter consistently across clusters, or to relate to Kubernetes and Linux hosts. Ordinary external execution (`exec:pvesh get /cluster/resources --output-format json | from json`) already works but gives untyped records, no identity, no coverage semantics, no scoping across instances and needs root on a node. This plugin makes PVE resources typed Ono values with scoped identity, coverage and provenance, and from v0.2 places and relations navigable with core verbs.
-
-Representative workflows (proposed syntax; verified at the release gates):
-1. Inventory across two homelab clusters: `get pve-vm --instance home | where status == "running" | select vmid name node` and the same for `--instance lab`, with explicit scope and no cross-talk.
-2. Pre-maintenance check (v0.2): enter a node, `near` to see guests placed on it, follow each guest to its storage, with visible blind spots where ACLs hide storage.
-3. Automation: `get pve-container --instance lab | to json` in a script, with typed fields and a `coverage` value the script can test.
-
-Limitations: read-only; observation identity; filtered visibility is never complete.
+Operators of Proxmox VE work across the web UI, `pvesh`, `qm`/`pct` and scripts; outputs are hard to compose, to filter consistently across clusters, or to relate to other systems. Ordinary external execution (`exec:pvesh … | from json`) gives untyped records, no coverage semantics and no instance scoping, and needs root on a node. This plugin provides typed, scoped, coverage-aware Ono values over the PVE REST API with a dedicated read-only token, usable from any host that reaches the API. Workflows: (1) inventory two clusters with explicit `--instance` and no cross-talk; (2) scripts on `get pve-vm … | to json` with typed fields and `coverage`; (3) from v0.2 (blocked) navigate node → guest → storage. Limitations: read-only; reusable locators; filtered visibility is never complete.
 
 ## 2. Scope and non-goals (PSG-002)
 
 | Feature/workflow | Release | State | Rationale / prerequisite |
 |---|---|---|---|
-| Typed inventory of cluster, node, VM, CT, storage views | v0.1 | in scope | ADR-0006, F01–F16 |
-| `https-api` backend | v0.1 | in scope if owner selects (recommended) | ADR-0016, D-11 |
-| `local-pvesh` backend | — | deferred | core C-01, C-02 |
-| `remote-pvesh` backend | — | deferred | core C-03 |
-| Places, containment, dependencies, volume and bridge references | v0.2 | in scope; S04 blocked | core C-08 |
-| Live status / task feed | v0.3 | deferred | roadmap review |
-| Lifecycle operations | v0.4 | deferred | EXE profile, canonical action contract |
-| Migration, snapshots, backups | v0.5 | deferred | — |
-| Cross-system identity links | v0.6 | deferred | generic core contracts |
-| Full API parity, generic API passthrough, guest shell/console/agent, monitoring history, IaC, PBS, PDM | — | excluded | VISION non-goals |
+| Typed inventory (cluster, node, VM, CT, storage view) via `https-api` | v0.1.0 | in scope | D-11, ADR-0016 |
+| `local-pvesh`, `remote-pvesh` backends | future, no version | deferred | core C-01/C-02, C-03 (v0.1 SPEC Appendix D) |
+| Places, containment, dependencies, volume/bridge references | v0.2.0 | blocked | core C-08 |
+| Live/temporal, operations, change management, cross-system | v0.3–v0.6 | deferred | ROADMAP |
+| API parity, passthrough, guest shell/console/agent, monitoring history, IaC, PBS, PDM | — | excluded | VISION |
 
-Upstream versions: PVE 8 (8.4 line) and PVE 9 (9.x line), exact patches D-03. A release is complete for its declared families at its declared maturity without upstream parity.
+Upstream: PVE 8.x and 9.x (patch versions recorded in the lab, D-03). A release is complete for its declared families and maturity without parity.
 
 ## 3. Classification and contracts (PSG-004, PSG-005)
 
-**Profiles.** PVD applies (external resources, state, topology). EXE does not apply in v0.1/v0.2: no mutation, no `process.exec` in the recommended backend (the deferred `local-pvesh` backend would trigger EXE because it uses `process.exec`). ANA: no derived findings beyond PVD-governed relations. VIS: no views or lenses; presentation hints reviewed under PSG-054. AUT: no workflows or triggers. AIM: no model adapter or assistant contribution.
+Profiles: **PVD** applies. EXE no (no mutation, no `process.exec` in v0.1); ANA no; VIS no (no views; presentation reviewed under PSG-054); AUT no; AIM no. Tier: T2 mandatory, no T1 artifact or fallback.
 
-**Tier.** T2 `wasm-component`: the default for third-party code and validated for both transports (ADR-0009). No T1 artifact.
-
-| Contribution | Profile | Core contract @ `v0.8.0` | Availability at baseline | Release / fallback |
+| Contribution | Profile | Core contract @ `v0.8.0` | Availability | Release / fallback |
 |---|---|---|---|---|
-| Targets `pve-*` | PVD | `contributions.v1.yaml` TargetRegistry | declared at handshake in the spike; "answerable, not spellable" without on-disk `contributions.targets` | v0.1 |
-| Schemas `….proxmox.<kind>/1` | PVD | SchemaRegistry | verified (spike schema) | v0.1 |
-| Commands (provider for `get`, options `--instance`, `--vmid`, `--node`, `--storage`) | PVD | CommandRegistry, ProviderRegistry | commands with declared options verified (spike, invoked as `<name>:<command>`); `get <target>` spelling needs on-disk contribution files and was not exercised | v0.1 |
-| Containment `parent`, relation shapes | PVD | `contributions.v1.yaml` target `parent`, `relations`; `relation.write` | contract verified; not spiked | v0.2 |
-| Roles, scope dimensions | PVD | target `roles`, schema `scope` | contract verified | v0.2 |
-| Brokered TCP | PVD | `network.connect` (`capabilities.v1.yaml`, `protocol.v1.yaml`) | verified (Spike B); C-07 caveat | v0.1 [https-api] |
-| Token and CA files | PVD | `filesystem.read` | verified (Spike B) | v0.1 [https-api] |
-| Local acquisition time | PVD | `clock.read` | contract verified | v0.1 |
-| External program | (EXE) | `process.exec` | verified with mock (Spike A); C-01, C-02 missing | deferred |
-| Remote component | PVD | manifest `remote`, `remote.read` | **missing** (C-03) | deferred |
-| Credential handle | PVD | `secret.use` / `secrets.request` | **missing** (C-04) | replaced by ADR-0007 |
-| Host TLS / HTTP | PVD | `network.connect tls`, `network.request` | **missing** (C-05) | replaced by ADR-0008 |
-| Observation identity tier for contributed places | PVD | `spatial.yaml` `contributed_types.identity_tier` | **missing** (fixed `lifetime`, C-08) | v0.2 blocked |
+| 5 targets with provider handlers | PVD | TargetRegistry + ProviderRegistry (`contributions.v1.yaml`); `provider.query` | verified (Spike C provider invoked by host) | v0.1 |
+| 5 schemas, empty identity list | PVD | SchemaRegistry; field types `bytesize`, `percent`, `duration`, `timestamp`, `enum<…>`, `list<…>` | verified in source; identity-less behaviour verified (Spike C) | v0.1 |
+| Target options `--instance`, `--node`, `--vmid`, `--storage` | PVD | target `options` | contract verified | v0.1 |
+| Brokered TCP | PVD | `network.connect` | verified (Spike B); C-07 under confidential triage | v0.1 |
+| Configuration, token, CA files | PVD | `filesystem.read` with `~` paths (core ADR-0593) | verified (Spike B for scoped paths) | v0.1 |
+| Acquisition time | PVD | `clock.read` | contract verified | v0.1 |
+| Error values | PVD | core error codes via `WireError::from_core`; host maps known codes | verified in source | v0.1 |
+| Permission model | PVD | `permissions.v1.yaml` (class B phases `install`/`jit`/`explicit`), K11P §14 JIT consent | contract verified; O-10 open | v0.1 |
+| Containment `parent`, relation shapes, roles, scope dims | PVD | `contributions.v1.yaml` | contract verified; not spiked (O-06) | v0.2 |
+| `process.exec` | (EXE) | `process.exec` | verified with mock; C-01/C-02 missing | deferred |
+| Remote component | PVD | manifest `remote` | missing (C-03) | deferred |
+| Credential handle / host TLS / observation-tier places | PVD | `secret.use`, `network.connect tls`, `contributed_types.identity_tier` | missing (C-04, C-05, C-08) | ADR-0007/0008/0020 instead |
 
 ## 4. Architecture and ownership (PSG-003)
 
-See [ARCHITECTURE](../ARCHITECTURE.md). Core owns language, pipeline, registries, presentation, permission flow, broker, lifecycle, places and relation storage. The plugin owns PVE route table, transport backends, normalization, identity, coverage and relation derivation. Credentials are the operator's files; the plugin reads them under scope and keeps no store. No persistent state. Rejected alternatives: a `pvesh`/API passthrough (PSG-010), a native T1 package (ADR-0009), core integration (ADR-0001), backend fallback (ADR-0006). Dependencies: core SDK crates (git rev), rustls + ring, serde_json; build-time wasi-sdk.
+[ARCHITECTURE](../ARCHITECTURE.md). Core: language, registries, presentation, permission flow, broker, lifecycle, places. Plugin: route table, `https-api` transport, normalization, coverage, error mapping. Operator: configuration, token and CA files. No persistent plugin state, no secret store, no daemon. Rejected: passthrough, T1 package, core integration, backend fallback. Dependencies: core SDK crates (git rev), rustls + ring, serde_json ≥ 1.0.157, a TOML parser; build-time wasi-sdk.
 
 ## 5. Domain and object model (PSG-011, 012, 015, 016, 024)
 
-| Object/type | Identity and scope | Fields/schema | Source/provenance | Evolution |
-|---|---|---|---|---|
-| `pve-cluster` | `(instance, cluster, enrollment)` | RESOURCE_MODEL | `/cluster/status`, `/version` | `/1`; additive fields only within a major |
-| `pve-node` | `(instance, node, <name>)` | RESOURCE_MODEL | `/cluster/resources` (`/nodes` fallback) | same |
-| `pve-vm` | `(instance, qemu, <vmid>)` | RESOURCE_MODEL | `/cluster/resources` | same |
-| `pve-container` | `(instance, lxc, <vmid>)` | RESOURCE_MODEL | `/cluster/resources` | same |
-| `pve-storage` | `(instance, storage, <node>/<storage>)` | RESOURCE_MODEL | `/cluster/resources` | same |
-| `pve-network`, `pve-volume` (v0.2) | node-/storage-scoped locators | RESOURCE_MODEL | guest/node config (S02) | same |
-
-Native fields are kept beside normalized ones (`native_kind`, native status strings). Unknown values stay unknown; no plausible defaults. Every record carries the ADR-0012 metadata. Schema evolution: field additions are minor; renames, removals or type changes need a new major schema id and a migration note; identity fields never change within a major.
+Schemas, types, units, sources and derivations: v0.1 SPEC Appendix A. Identity: no host identity fields in v0.1 (ADR-0020); native locators `(instance, native_kind, locator)` as fields with `identity_assurance: locator-only`. Native strings preserved beside normalized values; null ≠ 0. Evolution: additive fields within a major; renames/removals/type changes need a new major schema id and a migration note.
 
 ## 6. Command and interaction model (PSG-010, 013, 014, 017)
 
-| Contribution | Input / parameters | Output / cardinality | Context | Effect class | Registry |
+| Contribution | Parameters | Output | Context | Effect class | Registry |
 |---|---|---|---|---|---|
-| provider for `get pve-cluster` | `--instance` | `stream<….cluster/1>`, 0..1 per instance | instance | external read (GET) | Command + Target + Schema |
-| provider for `get pve-node` | `--instance`, `--node` | `stream<….node/1>` | instance | external read | same |
-| provider for `get pve-vm` / `get pve-container` | `--instance`, `--vmid`, `--node` | `stream<….vm/1>` / `stream<….container/1>` | instance | external read | same |
-| provider for `get pve-storage` | `--instance`, `--node`, `--storage` | `stream<….storage/1>` | instance | external read | same |
+| `get pve-cluster` | `--instance` | `stream<….cluster/1>`, 1 record | instance | external read (GET) | Target + Schema + Provider |
+| `get pve-node` | `--instance`, `--node` | `stream<….node/1>` | instance | external read | same |
+| `get pve-vm` / `get pve-container` | `--instance`, `--node`, `--vmid` | `stream<….vm/1>` / `…container/1` | instance | external read | same |
+| `get pve-storage` | `--instance`, `--node`, `--storage` | `stream<….storage/1>` | instance | external read | same |
 
-No new verbs; core verbs and operators only; no shadowing. Help, completion, `inspect` and `explain` come from the same declarations (on-disk contribution files plus handshake, verified equal by a drift test). Collision: target names are `pve-` prefixed; commands are package-namespaced. Output is typed and serializable with `to json`; no prompts.
+No commands or verbs are contributed; no shadowing; help/completion/inspect/explain come from the same declarations (drift test). Typed output, `to json`, no prompts except core permission consent.
 
 ## 7. Spatial and context integration (PSG-020, 021)
 
-Context: exactly one instance per invocation (`--instance` or host-selected); ambiguity is an error before I/O; no fan-out. v0.1: no navigation claims. v0.2: ADR-0015 mapping (parent chains, dependency shapes, roles, `scope: [instance, node]`), unavailable neighbours shown as unresolved, cross-instance edges never created. Identity limits: ADR-0011; S04 blocked by C-08.
+Context: one instance per invocation (`--instance`, or the single configured instance); ambiguity fails before I/O; no fan-out. v0.1 has no places (ADR-0020). v0.2 mapping per ADR-0015, blocked by C-08.
 
 ## 8. Temporal and evidence integration (PSG-022, 023)
 
-Fresh reads; `observed_at` is local acquisition; request-scoped reuse only; no watch, history or persistent cache in v0.1/v0.2. Coverage values `visible-to-credential`, `partial`, `unknown`. Pagination: the four v0.1 routes are unpaginated single responses (bounded at 16 MiB); a truncated or failed response is an error, never an empty list. Stale data is never relabelled fresh.
+Fresh read per invocation; `observed_at` local; no cache, watch or history; coverage `visible-to-credential`/`partial`, never `complete`; omitted rows end the stream with `provider.inconclusive`; empty means "none visible" (v0.1 SPEC F07, SD-03).
 
 ## 9. Change and execution model (PSG-030–034)
 
-| Operation | Effects / target | Required permission | Plan/approval | Timeout/retry/cancel | Verify / recovery / limits |
+| Operation | Effects / target | Permission | Plan/approval | Timeout/retry/cancel | Verify / limits |
 |---|---|---|---|---|---|
-| Read route (https-api) | External read: discloses inventory to the operator; no upstream side effect beyond PVE access logging | `network.connect` (host+port), `filesystem.read` (token, CA), `clock.read` | none (read) | 15 s per request, 30 s per command, ≤1 bounded retry on transient GET, cancel closes connection | n/a |
-| Read route (local-pvesh, deferred) | External program execution as root via core mediation | `process.exec` + core C-02 | owner approval of privileged path | deadline + kill on cancel (C-01) | n/a |
-| Install / load | Local only; no PVE contact | K11P install flow | K11P consent | — | — |
+| Target read | GET on the configured endpoint; discloses inventory to the operator; PVE logs the access | `network.connect` (exact host+port, JIT/explicit), `filesystem.read` (ADR-0021 paths), `clock.read` | none (read) | F10: 5 s connect, 15 s request, 30 s invocation, ≤1 retry, cancel ≤1 s | n/a |
+| Install / load / unload / remove | local only; no PVE contact, no file read | K11P | K11P consent | — | — |
 
-Read-only is enforced per ADR-0010 layers; no operation mutates. Unavailable capability → refusal naming it (PSG-034); never a substitute path.
+Read-only per ADR-0010 layers. An unavailable capability is a refusal naming it (PSG-034).
 
 ## 10. Security and trust (PSG-040–047)
 
-Threat model, enforcement matrix, credential and privilege lifecycle, data classification: [SECURITY](../../SECURITY.md). Permission table:
+Threat model, enforcement matrix, credential lifecycle, data classification: [SECURITY](../../SECURITY.md).
 
-| Permission / capability | Scope | Required / optional | Default / phase | Revocation / denial | Enforcement / upstream role |
+| Permission / capability | Scope | Required | Default / phase | Revocation / denial | Enforcement / upstream |
 |---|---|---|---|---|---|
-| `network.connect` | `hosts: [<instance host>]`, `ports: [8006]` | required [https-api] | install (recommended profile), explicit ports | broker refuses on next call; plugin reports `capability.denied` | broker (name + port); token role upstream |
-| `filesystem.read` | token file, CA file of each instance | required [https-api] | install, exact paths | broker refuses | broker |
-| `clock.read` | — | required | automatic | — | broker |
-| `process.exec` | absolute `pvesh` path | [local-pvesh] only, deferred | JIT (core) | broker | broker for program; argv plugin-only (C-01) |
-| `relation.write` | package's own shapes | v0.2 | derived scope | broker | broker |
+| `pve-api` → `network.connect` | exact `hosts` + `ports` per endpoint | yes | **jit, in no profile** — no grant after install | broker refuses next call; plugin reports the host's error | broker; token role upstream |
+| `instance-config` → `filesystem.read` | `~/.config/ono-proxmox/instances.toml`, `…/credentials/*`, `…/ca/*` | yes | install, `recommended` | broker refuses | broker |
+| `clock.read` | — | yes | automatic | — | broker |
 
-Security claims with level and availability: SECURITY "Enforcement matrix". Missing prerequisites: DEPENDENCIES.
+Security claims and residual risks: SECURITY. Missing prerequisites: DEPENDENCIES §0.
 
 ## 11. Configuration and lifecycle (PSG-050, 051)
 
-Package: signed `.kuang` with manifest, on-disk contributions and the component. Configuration: one file under the package's configuration location listing instances (`id`, `alias`, `backend`, backend settings); read under scoped access; validated strictly at first use; no defaults for `backend`. Install, enable, load: no PVE contact. Unload/remove: no state of its own to clean; grants are removed by core; operator files (configuration, token, CA) are kept and documented as the operator's. Upgrade: grants never widen automatically (K11P). Unexpected restart: no persistent state, next call re-reads. The exact host-supported configuration location is bound at Phase A (open item O-04 in the feasibility review).
+ADR-0021: TOML instance list and fixed credential/CA layout under `~/.config/ono-proxmox/`; validated before I/O; read fresh each invocation; no plugin state; removal leaves operator files (documented). Package: signed `.kuang` (ADR-0018) with manifest, on-disk contributions and component. Upgrade never widens grants (K11P).
 
 ## 12. Failure semantics (PSG-023, 034, 053)
 
-| Failure | Result/error and coverage | Retry? | Operator remedy | Test |
-|---|---|---|---|---|
-| Ambiguous instance | refusal before I/O | no | name `--instance` | F-G02 |
-| Missing grant | `capability.denied` / `permission.required` | no | grant | F-G04 |
-| TLS failure | `provider.unavailable` (TLS class) | no | fix CA / certificate | F-G03 |
-| 401 / 403 | `provider.authentication_failed` / `provider.authorization_denied` | no | token / ACL | F-G06 |
-| 404 | not-found diagnostic | no | — | F-G06 |
-| 429 | `provider.rate_limited` | once within deadline | wait | F-G06 |
-| 5xx / unreachable | `provider.unavailable` | once within deadline | check node | F-G06 |
-| Malformed / oversize | `provider.schema_violation` / ceiling error | no | report | F-G06, F-G08 |
-| Partial rows then failure | rows + `coverage: partial` | no | — | F-G06 |
-| Deadline / cancel | `runtime.timeout` / cancelled | no | — | F-G08 |
-
-Fault containment: T2 runtime; a crash affects only this instance; the host survives (F-G01).
+v0.1 SPEC F08 error table. Fault containment: T2 runtime; a crash affects only this instance.
 
 ## 13. Performance and resource limits (PSG-052)
 
-Budgets in [TESTING](../TESTING.md) (timeouts, concurrency, 16 MiB response, 1 s cancellation, ≤3 requests per list, 10,000-row fixture ≤ 5 s, ≤256 MiB). Enforced: component memory (`memory_max`, runtime), broker scopes. Advisory (plugin code): timeouts, request counts, response ceiling, concurrency. Spike observation (not a benchmark): 1.2 MiB instance memory after a 10-row read (W-07).
+v0.1 SPEC F10. Enforced: `memory_max: 128MiB` (runtime), broker scopes, host concurrency limit. Advisory (plugin): timeouts, request counts, response ceiling, retry policy. Measured at F-G08.
 
 ## 14. Presentation and Deck integration (PSG-054)
 
-Core presentation only; default columns via schema field order; unknown values rendered by core as unknown; `to json` for machines. No views or lenses; Deck compatibility is whatever core renders for typed records (checked at F-G09).
+Core presentation only; field order is the default column order; `to json` for machines; no views or lenses.
 
 ## 15. Automation and AI compatibility (PSG-060–062)
 
-All v0.1/v0.2 operations are non-interactive reads with explicit `--instance`, typed results and documented errors; suitable for scripts. Assistants may call them under core's policy; outputs are untrusted external content and confer no authority (F16). No model access, assistant contribution, approval system or secret store; nothing depends on core v0.10 or Security Specification 01, which remain explicitly deferred.
+Non-interactive, explicit `--instance`, typed results, documented errors; assistants may call reads under core policy; outputs are untrusted external data; no model access, assistant contribution, approval system or secret store; no dependency on core v0.10 or Security Specification 01.
 
 ## 16. Compatibility, versioning and documentation (PSG-046, 055, 056, 074)
 
 | Plugin version | Core/SDK/protocol | External version | Platform | Support state |
 |---|---|---|---|---|
-| 0.1.0 (planned) | ono `>=0.8.0 <0.9.0`, `kuang_api >=11.3 <12` | PVE 8.4.x, 9.x (patches D-03) | wasm32-wasip2 on linux-amd64 (arm64 when tested) | not released |
+| 0.1.0 (planned) | development: ono 0.8.0, `kuang_api >=11.3 <12`; release: re-pinned to the release baseline (ADR-0017) | PVE 8.x, 9.x (lab patches recorded) | wasm32-wasip2 on linux-amd64 | not released |
 
-Version detection: `kuang_api` negotiation at load; PVE `/version` checked per instance; unsupported → `provider.unsupported`. Signing via core trust model; publisher and public signing D-04. Documentation: README, user reference generated from registry, setup guide (token, role, CA export), troubleshooting, SECURITY, release notes; executable examples tested (F-G09). Changes: HISTORY, ADRs, release notes; SHOULD deviations by ADR; past guarantees never rewritten.
+Version detection: `kuang_api` at load; PVE `/version` per invocation. Signing: ADR-0018. Documentation: README, generated reference, setup guide, troubleshooting, SECURITY, release notes; examples tested (F-G09).
 
 ## 17. Requirements, tests and acceptance (PSG-070–072)
 
-Requirement IDs: F01–F16 (v0.1), S01–S12 (v0.2). Gates: [v0.1 ACCEPTANCE](v0.1.0-foundation/ACCEPTANCE.md), [v0.2 ACCEPTANCE](v0.2.0-spatial/ACCEPTANCE.md). Test tiers: [TESTING](../TESTING.md). Guideline/profile traceability and external-system-provider invariant mapping: [COVERAGE](../COVERAGE.md). Specification readiness and release conformance are reported separately ([architecture and feasibility review](../reviews/2026-12-07-architecture-feasibility.md) §10).
+F01–F16 and F-G00–F-G15 ([v0.1 ACCEPTANCE](v0.1.0-foundation/ACCEPTANCE.md)); S01–S12 for v0.2; tiers in [TESTING](../TESTING.md) and [TEST-LAB](../TEST-LAB.md); traceability in [COVERAGE](../COVERAGE.md); readiness dimensions in the [final specification readiness review](../reviews/2026-12-07-final-specification-readiness.md).
 
 ## 18. Release roadmap (PSG-073)
 
-See [ROADMAP](../ROADMAP.md). v0.1: typed inventory via the owner-selected backend; gate set F-G00–F-G14. v0.2: spatial; blocked on C-08 for S04. Later releases are hypotheses reviewed after v0.2.
+[ROADMAP](../ROADMAP.md): v0.1.0 HTTPS Foundation & Discovery; v0.2.0 Spatial (needs core identity semantics); v0.3.0 Live/Temporal; v0.4.0 Operations; v0.5.0 Safe Change; v0.6.0 Cross-System; alternative `pvesh` backends without a binding version; v1.0.0 Production Readiness.
 
 ## 19. Decision and dependency ledger (PSG-004, 047, 074)
 
-| ID | Decision / conflict / missing prerequisite | State | Reference | Affected | Resolution / safe behaviour |
-|---|---|---|---|---|---|
-| D-11 | Backend(s) for v0.1.0 | open (owner) | ADR-0016 | F03, F04, F15 | Recommendation: https-api only |
-| D-03 | PVE patch versions and lab | open (owner) | COMPATIBILITY | F-G10 | — |
-| D-04 | Publisher, signing, publication | open (owner) | — | release | test signatures only |
-| D-10 | Security reporting channel | open (owner), prerequisite of first public release | SECURITY | release | — |
-| C-01…C-14 | Core capabilities | see DEPENDENCIES | DEPENDENCIES | per entry | per entry |
-| SD-01 | Spec deviation: host fixes contributed places at `lifetime` vs ADR-0011 `observation` | open (core) | ADR-0011, C-08 | F05, S04 | v0.1 no navigation claim; v0.2 gate blocked |
-| SD-02 | SHOULD deviation: commands declare `risk: mutate` though read-only | accepted (forced by core) | C-14 | F04, F11 | documented in help |
+| ID | Item | State | Reference |
+|---|---|---|---|
+| D-11 | Backend scope v0.1.0 | **decided** (https-api only, T2, no fallback) | ADR-0016 |
+| D-03 | Test lab | **decided** (dedicated PVE 8.x/9.x, nested); versions recorded at provisioning | TEST-LAB |
+| D-04 | Signing | **decided** (mandatory before publication; owner-controlled keys) | ADR-0018 |
+| D-10 | Vulnerability reporting | **decided** (prerequisite of first public release); not yet enabled | SECURITY, F-G15 |
+| FREEZE | Approve freezing v0.1.0 SPEC/ACCEPTANCE | **open — owner** | readiness review |
+| SEC-TRIAGE | Disclosure of core scope-enforcement findings; v0.9.0 impact | **open — owner** | DEPENDENCIES §4 |
+| C-01…C-14 | Core capabilities | classified | DEPENDENCIES §0 |
+| SD-01 | No host place identity in v0.1 | accepted | ADR-0020 |
+| SD-02 | withdrawn (no commands contributed) | — | — |
+| SD-03 | Empty results carry no coverage record | accepted | v0.1 SPEC F07 |
 
 ## 20. Review record and revision history
 
-| Revision / date | Change | Reviewer / decision | Evidence / ADR |
+| Revision / date | Change | Decision | Evidence / ADR |
 |---|---|---|---|
-| 0.1.0-draft / 2026-12-07 | Bootstrap design bundle imported | owner accepted import | bootstrap reconciliation |
-| 0.2.0-draft / 2026-12-07 | Architecture reconciliation: backends, credentials, TLS, tier, read-only layers, identity, metadata, pins, naming, navigation; template completed | pending owner review | ADR-0006–0016, feasibility evidence |
+| 0.1.0-draft / 2026-12-07 | Bootstrap bundle imported | owner accepted import | bootstrap reconciliation |
+| 0.2.0-draft / 2026-12-07 | Architecture reconciliation; template completed | owner reviewed feasibility | ADR-0006–0016, feasibility evidence |
+| 0.3.0-draft / 2026-12-07 | Final reconciliation: https-api only, identity-less v0.1 schemas, configuration layout, permission model, signing, sequencing, test lab, deferred backend appendix | freeze pending owner approval | ADR-0016–0022, Spike C |
 
-Specification approval is not implementation certification. The conformance checklist §B is completed per release candidate.
+Specification approval is not implementation certification; checklist §B is completed per release candidate.

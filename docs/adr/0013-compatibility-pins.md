@@ -2,6 +2,7 @@
 
 Date: 2026-12-07
 Status: Accepted
+Amended by: ADR-0017 (v0.8.0 is the development baseline; public release requires a stable core that resolves the release-blocking findings).
 
 ## Decision
 

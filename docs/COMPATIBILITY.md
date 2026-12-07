@@ -7,8 +7,9 @@ Pins decided in [ADR-0013](adr/0013-compatibility-pins.md); facts verified on 20
 | Item | Value | State |
 |---|---|---|
 | Core repository | https://github.com/godspeed-you/ono-sendai (MIT) | — |
-| Core pin | **v0.8.0** = `f31bd7a95e224b3670977c7b2374c21736ff68e9`, newest published stable release (GitHub "Latest", 2026-12-06) | Pinned (ADR-0013); release binary executed in the spikes |
-| Unreleased line | `implementation-v090` (workspace 0.9.0), head `bd50cfd7` on 2026-12-07 | Not a pin |
+| Core pin | **v0.8.0** = `f31bd7a95e224b3670977c7b2374c21736ff68e9`, newest published stable release (GitHub "Latest", 2026-12-06) | **Development baseline** (ADR-0013, ADR-0017); release binary executed in the spikes |
+| Release baseline | A stable core release that resolves the release-blocking findings (DEPENDENCIES §0 "Release"); v0.9.0 is being finalized, a hardening release (tentatively v0.9.1) is planned | **Not yet chosen** (ADR-0017); every gate re-runs on it |
+| Unreleased line | `implementation-v090` (workspace 0.9.0), head `bd50cfd7` on 2026-12-07; KUANG/11 supervisor, policy, CLI host services and capability/permission contracts byte-identical to v0.8.0 | Not a pin; not assumed to add capabilities |
 | SDK / protocol / value crates | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value` by git `rev` = core pin; not on crates.io | Built for `wasm32-wasip2` (W-05) |
 | Host API | `kuang-host/11.3`; proposed manifest range `kuang_api: ">=11.3 <12"` | Verified in source; range to freeze at Phase A |
 | Manifest format | `kuang-package/2` (`/1` also read) | Verified |
@@ -30,7 +31,7 @@ Declared Ono range: `ono >= 0.8.0, < 0.9.0` until a newer release passes the gat
 | Source line read | pve-manager `master` 9.3.1 (trixie), `e14bdc9a` | pve-manager `stable-8` 8.4.22 (bookworm), `5aee9c09` |
 | v0.1 routes present with expected permissions | `/version` (any authenticated user, P-10), `/cluster/status` (`Sys.Audit` on `/`), `/cluster/resources` (per-row ACL filter), `/nodes` (per-entry filter) — source-verified (P-04, P-06, P-07) | same |
 | `/cluster/resources` row types | `node, storage, pool, qemu, lxc, openvz, sdn, network` | `node, storage, pool, qemu, lxc, openvz, sdn` |
-| Exact patch releases and image digests for the test matrix | UNRESOLVED (D-03) | UNRESOLVED (D-03) |
+| Exact patch releases and image digests for the test matrix | recorded at lab provisioning ([TEST-LAB](TEST-LAB.md) §9; D-03 decided: dedicated isolated lab, nested virtualization) | same |
 | Live behaviour (tokens, privsep, ACL effects, TLS defaults) | NOT RUN | NOT RUN |
 
 Proposed matrix (unchanged from bootstrap): one maintained patch release of PVE 8 and of PVE 9; standalone on each, clustered on at least one. Unsupported PVE versions fail visibly (`/version` check) unless a documented experimental opt-in is added by spec change.
@@ -39,7 +40,7 @@ Proposed matrix (unchanged from bootstrap): one maintained patch release of PVE 
 
 | Backend | Requirements | v0.1 status |
 |---|---|---|
-| https-api | Reachable HTTPS endpoint (default port 8006), CA for its certificate, privsep audit token | Candidate (ADR-0016, owner decision D-11) |
+| https-api | Reachable HTTPS endpoint (default port 8006), CA for its certificate, privsep audit token | **v0.1.0 backend** (D-11) |
 | local-pvesh | Runs on a PVE node; `pvesh` requires EUID 0 (P-01) | Deferred — blocked by core C-01/C-02 |
 | remote-pvesh | Ono link to a PVE node with a remote component | Deferred — blocked by core C-03 |
 

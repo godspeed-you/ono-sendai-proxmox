@@ -1,6 +1,6 @@
 # Implementation prompt — v0.2.0
 
-You are the implementation agent for Ono-Sendai Proxmox. Implement only v0.2.0 in this repository. Require v0.1.0 accepted by owner, F gates recorded, and core C-08 resolved or the owner's explicit decision on the blocked S04 gates; no automatic continuation. Treat this as a product increment, not a prototype or independent shell.
+You are the implementation agent for Ono-Sendai Proxmox. Implement only v0.2.0 in this repository. Require v0.1.0 accepted by owner, F gates recorded, and **core identity semantics for contributed places released in a stable core** (DEPENDENCIES C-08; see ADR-0020); v0.2.0 is BLOCKED until then. Backend `https-api` only (D-11). No automatic continuation. Treat this as a product increment, not a prototype or independent shell.
 
 ## Phase A — Inspect, reconcile, freeze
 

@@ -2,7 +2,9 @@
 
 Normative semantic model for v0.1/v0.2, backend-independent (ADR-0006). Public target names are adopted (ADR-0014); exact registered schema identifiers and option types MUST be bound to the pinned SDK before freeze. Use host quantities, timestamps, optional/unknown semantics, references and coverage; do not replace them with display strings.
 
-## Common fields (ADR-0011, ADR-0012)
+## Common fields (ADR-0011, ADR-0012, ADR-0020)
+
+The normative v0.1.0 field list, types and units are in the [v0.1.0 SPEC Appendix A](specs/v0.1.0-foundation/SPEC.md#appendix-a--schemas-v010); this section gives the semantics. In v0.1.0 no schema declares host identity fields (ADR-0020); `instance`, `native_kind` and `locator` are ordinary inspectable fields.
 
 Identical for every backend: the same API answer yields the same record whether it came from `https-api` or `local-pvesh` (spike test `both_framings_normalize_identically`); only `backend` and `source_route` differ.
 

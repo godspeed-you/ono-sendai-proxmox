@@ -2,6 +2,7 @@
 
 Date: 2026-12-07
 Status: Accepted (temporary architecture until core credential mediation exists; DEPENDENCIES C-04)
+Refined by: ADR-0021 (fixed configuration and credential layout under `~/.config/ono-proxmox/`; configuration no longer names file paths).
 
 ## Context
 

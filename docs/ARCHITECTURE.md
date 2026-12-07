@@ -1,6 +1,6 @@
 # Architecture — master design
 
-Status: reconciled baseline, 2026-12-07 (bootstrap design + architecture reconciliation, ADR-0006 to ADR-0016). Normative invariants for all releases once adopted; future feature descriptions are design constraints, not permission to implement. Exact ABI follows the pinned host contract (ADR-0013: core `v0.8.0` = `f31bd7a9`, `kuang-host/11.3`).
+Status: final specification candidate, 2026-12-07 (ADR-0006 to ADR-0022; owner decisions D-03, D-04, D-10, D-11). Normative invariants for all releases once adopted; future feature descriptions are design constraints, not permission to implement. Exact ABI follows the pinned host contract (ADR-0013: core `v0.8.0` = `f31bd7a9`, `kuang-host/11.3`).
 
 ## Authority
 
@@ -42,7 +42,7 @@ Logical crates: `ono-provider-proxmox` (pure domain: route table, parsers, norma
 | Upstream boundary | Proxmox RBAC on the token | none — root@pam bypasses ACLs (P-02) | as local-pvesh on the remote node |
 | Framing | `{"data": …}` envelope | bare `data` | bare `data` |
 | Status on core v0.8.0 | **Feasible** (Spike B) | **Blocked** (C-01, C-02) | **Blocked** (C-03) |
-| Release | v0.1.0 candidate (ADR-0016, owner decision D-11) | deferred | deferred |
+| Release | **v0.1.0 (owner decision D-11, ADR-0016 accepted)** | deferred, no version | deferred, no version |
 
 The backend interface is one operation: `read(route: AllowlistedRoute, params: TypedParams, limits) -> Result<RawAnswer, TransportError>`, where `RawAnswer` carries bytes, framing, transport facts (backend, route, status or exit code, timing) and nothing else. The route table is the domain's; a backend cannot add routes. All parsing, normalization, coverage and error classification above the transport is shared.
 
@@ -54,19 +54,19 @@ Backend-specific hazards the shared layer must not paper over:
 
 ## Instances and sessions
 
-An instance is an explicitly enrolled logical PVE administrative domain: persistent locally assigned instance ID, display alias, **backend**, and backend-specific settings (https-api: HTTPS origin `https://<host>:<port>` without userinfo, query, fragment or path, CA file path, token file path; local-pvesh: absolute `pvesh` path). Optional verified remote identity evidence (cluster name and node fingerprints observed at enrollment) is kept for drift detection, never as identity. A standalone node is one administrative domain; do not manufacture a multi-node cluster. Aliases, DNS and endpoint names are not identity. A changed origin, backend or replacement cluster requires explicit re-enrollment; if the same domain cannot be proven, create a new instance ID. Do not auto-merge endpoints by cluster name.
+An instance is an explicitly enrolled logical PVE administrative domain: persistent locally assigned instance ID, display alias, **backend**, and backend-specific settings (https-api: HTTPS origin `https://<host>[:<port>]` without userinfo, query, fragment or path; its token and CA files sit at fixed paths derived from the instance id, ADR-0021). Optional verified remote identity evidence (cluster name and node fingerprints observed at enrollment) is kept for drift detection, never as identity. A standalone node is one administrative domain; do not manufacture a multi-node cluster. Aliases, DNS and endpoint names are not identity. A changed origin, backend or replacement cluster requires explicit re-enrollment; if the same domain cannot be proven, create a new instance ID. Do not auto-merge endpoints by cluster name.
 
 A session is scoped to one instance, its backend, credential/grant epoch and requested resources. No implicit enumeration of all instances. All-provider fanout, if later supported, is an explicit host operation with per-scope coverage.
 
-Configuration uses host-supported facilities (the package's own configuration, read through scoped `filesystem.read`); no credentials in configuration, argv, environment or examples. Validate the origin strictly; append only fixed `/api2/json` routes. No arbitrary URL, redirects or discovered-node connections. Configuration changes invalidate sessions, caches and evidence tied to the old enrollment.
+Configuration is the TOML file `~/.config/ono-proxmox/instances.toml` read through `filesystem.read` scoped to the three ADR-0021 paths (core offers packages no configuration API); no credentials in configuration, argv, environment or examples. Network grants are JIT or explicit with exact host and port, never created at installation (ADR-0022). Validate the origin strictly; append only fixed `/api2/json` routes. No arbitrary URL, redirects or discovered-node connections. Configuration changes invalidate sessions, caches and evidence tied to the old enrollment.
 
 ## Read pipeline
 
 Resolve instance and backend → check route against the allowlist → check grants (broker) → backend read → validate framing and types → normalize fields and native locators → emit typed values with coverage and provenance fields → host presentation. `/cluster/resources` is an efficient inventory seed but not proof of global visibility (P-04). Fetch node or guest detail only when required; no N+1 config sweep for an ordinary list. Guest config may be read in v0.2 only via allowlisted safe field projection. Never serialize full untrusted raw records. API response shape differences are adaptation concerns, not a reason to default to zeros. See [resource model](RESOURCE_MODEL.md).
 
-## Identity and incarnation (ADR-0011)
+## Identity and incarnation (ADR-0011, ADR-0020)
 
-The provider claims the `observation` identity tier. Native VMID is cluster-scoped and survives migration/rename but can be reused: it is a locator, not lifetime identity. Identity fields are `(instance, native_kind, locator)`; every record carries `identity_assurance` (`locator-only` in v0.1/v0.2). Node is placement, not guest identity. Do not invent a persistent UUID from mutable config, name, MAC or SMBIOS. A complete authorized observation showing deletion retires a reference to a tombstone; denied/unreachable/gap only makes it `unknown`. After unproven continuity, an old reference never silently navigates to or reads the current object: the current object is returned as a new observation with `continuity: unverified`. Core currently fixes contributed place kinds at `lifetime` (DEPENDENCIES C-08); this is a recorded deviation and blocks the v0.2 gates that need safe re-resolution. Equivalent caution applies to node, storage and bridge names and volume IDs. Future mutation must re-read and bind the exact current target plus the strongest supported preconditions.
+**v0.1.0 declares no host place identity:** schemas carry no identity fields, so core creates no places and asserts no continuity (Spike C). The rules below govern the native locator fields in v0.1 and the places of v0.2. The provider's semantic claim is the `observation` identity tier. Native VMID is cluster-scoped and survives migration/rename but can be reused: it is a locator, not lifetime identity. Identity fields are `(instance, native_kind, locator)`; every record carries `identity_assurance` (`locator-only` in v0.1/v0.2). Node is placement, not guest identity. Do not invent a persistent UUID from mutable config, name, MAC or SMBIOS. A complete authorized observation showing deletion retires a reference to a tombstone; denied/unreachable/gap only makes it `unknown`. After unproven continuity, an old reference never silently navigates to or reads the current object: the current object is returned as a new observation with `continuity: unverified`. Core currently fixes contributed place kinds at `lifetime` (DEPENDENCIES C-08); this is a recorded deviation and blocks the v0.2 gates that need safe re-resolution. Equivalent caution applies to node, storage and bridge names and volume IDs. Future mutation must re-read and bind the exact current target plus the strongest supported preconditions.
 
 ## Evidence and coverage (ADR-0012)
 
