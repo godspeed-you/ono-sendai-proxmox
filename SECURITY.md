@@ -1,0 +1,21 @@
+# Security model and reporting
+
+## Boundaries
+
+The PVE API is a privileged infrastructure interface. Treat remote payloads, names, descriptions, tags and configuration as untrusted data, including text that looks like assistant instructions. No execution, prompt evaluation or terminal escape injection. v0.1 and v0.2 are strictly read-only; only allowlisted GET routes, no arbitrary HTTP proxy or guest shell. Even an admin token cannot unlock plugin writes in these releases.
+
+All access must follow current KUANG/11 grants, scoped to approved endpoint and credential reference. Request the smallest PVE audit privileges on only intended ACL paths (candidate `Sys.Audit`, `VM.Audit`, `Datastore.Audit`, verify each route for supported PVE versions). Use a dedicated account and privilege-separated token; effective permissions are bounded by both account and token. No recommendation to use root or full administrator. Restricted visibility is normal and never proof of absence. Do not read unrelated ACLs, credentials or sensitive configuration unless separately specified and granted.
+
+Use host-supported secret handles and network broker where they exist; do not persist or print token values. At the verified core baseline no secret store or handle-consuming call exists and the broker carries bytes, not HTTP or TLS (core ADR-0573, ADR-1016); the resulting credential and enforcement design is open (Q-01–Q-04 in the [bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md)). If the current SDK cannot safely perform authenticated HTTPS using its contract, stop at a generic core blocker, not an unrestricted socket/file fallback. If the documented broker delivers secret bytes to a trusted native process, keep them ephemeral, redact at construction and never claim that the process cannot see them. Audit all broker calls using nonsecret metadata. Never pass token via shell argv, history, env dumps, URL, config or evidence. No credential reuse across endpoints, principals, sessions or grant epochs. Revocation invalidates relevant cached visibility and in-flight work to the extent host supports; test actual guarantees.
+
+TLS validation is mandatory: system trust or explicitly configured CA bound to an instance. Never disable verification. No automatic redirect or discovered-host failover; no authorization header forwarded to another origin. Encode path segments, reject malformed or ambiguous endpoints, cap body sizes, timeouts, JSON depth and concurrency; reject unexpected content. Avoid raw response dumps, including on errors. Export only allowlisted fields; omit cloud-init passwords, SSH keys, arbitrary args, hook scripts, opaque config, console tickets, user data. Sanitization must cover error bodies, relation evidence and generated docs.
+
+Native KUANG/11 processes run with the user's OS privileges. Broker restrictions are not a complete filesystem/network sandbox. Trust verified publishers and do not claim protection against malicious native code absent OS enforcement. Do not implement that enforcement inside this provider. Packages are signed and verified through the host's normal trust model; system installation is acquisition only, not activation or authorization.
+
+## Future mutation boundary
+
+Separate explicit operation grants, exact target identity, current authorization and preconditions. Plan must not perform writes; no universal PVE dry-run is assumed. Task receipt is not success; poll its terminal result and re-read actual state. Indeterminate execution stays indeterminate; never blindly retry. Recovery is an independently authorized operation, not a promise of atomic rollback. Do not expose future mutation commands until their release spec and gates pass.
+
+## Reporting
+
+GitHub private vulnerability reporting is not enabled on this repository yet (checked 2026-12-07; open question Q-11 in the [bootstrap reconciliation](docs/reviews/2026-12-07-bootstrap-reconciliation.md)). Until a channel is documented, contact the maintainer privately through the repository's published contact mechanism. Do not post tokens or exploitable details in public issues. Maintainer must enable and document the actual channel before public release; do not invent an address or SLA.

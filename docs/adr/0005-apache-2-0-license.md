@@ -1,0 +1,6 @@
+# ADR-0005: Apache License 2.0
+
+Date: 2026-12-07
+Status: Accepted
+
+Context: The repository was created with the Apache License 2.0 (`LICENSE`, initial commit `f1a1d99`). The design bundle treated the license as an open owner decision (former STATE D-01). Ono-Sendai core is MIT-licensed; the Kubernetes reference provider is Apache-2.0. Decision: the repository, its documentation, code and packages are licensed under the Apache License 2.0; the decision is final for the bootstrap and is not reopened by implementation work. Every crate declares `license = "Apache-2.0"`. Contributions are accepted under the same terms (Apache-2.0 §5). Dependencies must carry licenses compatible with Apache-2.0 distribution; the dependency license check (`cargo deny` or equivalent) is part of gate F-G11. MIT-licensed core crates are compatible; their notices are retained in distributed artifacts. Alternatives: MIT (matching core) or no license until implementation — not chosen; the owner established Apache-2.0 at repository creation. Consequences: D-01 closed; publication still requires signing and release decisions (D-04). Verification: `LICENSE` unchanged, crate metadata and dependency license check at F-G11. IDs F13, F-G11.

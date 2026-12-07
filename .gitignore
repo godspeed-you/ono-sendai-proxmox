@@ -1,12 +1,28 @@
-# Rust build output
+# Rust build output and packages
 /target/
+/dist/
+*.kuang
+*.deb
+*.rpm
+
+# Lab state and local overrides
+/.lab/
+/.local/
+*.local
+
+# Secrets and key material (test keys and CAs are generated at test time, never committed)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs (sanitized evidence goes to docs/evidence/ explicitly)
+*.log
 
 # Editor and OS files
 .idea/
 .vscode/
 *.swp
 .DS_Store
-
-# Local secrets and environment
-.env
-*.local
