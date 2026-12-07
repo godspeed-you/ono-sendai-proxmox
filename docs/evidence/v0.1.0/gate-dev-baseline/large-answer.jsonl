@@ -1,0 +1,2 @@
+{"rows": 96000, "body_mib": 15.38, "seconds_incl_ono_startup": 16.71, "exit": 0, "stdout": ["[96000]", "[1]", "[{\"state\":\"loaded\",\"memory\":114032640,\"restart_count\":0}]"], "stderr_first_line": []}
+{"rows": 110000, "body_mib": 17.62, "seconds_incl_ono_startup": 0.13, "exit": 0, "stdout": ["[{\"name\":\"provider.schema_violation\",\"message\":\"instance `lab9`: GET /cluster/resources: unusable answer: answer exceeds 16 MiB\"}]", "[1]", "[{\"state\":\"loaded\",\"memory\":1966080,\"restart_count\":0}]"], "stderr_first_line": []}

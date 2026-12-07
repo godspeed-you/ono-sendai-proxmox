@@ -1,0 +1,6 @@
+revision: 787d492b2fbbb594a228d70e52e82d8e984b72a6
+ono: ono 0.8.0 sha256 ba7b0e73a22a7e4ac8cbd8fc67f515efec838790b153916b5d13aab937c17e75
+kuang-sign: sha256 a7db525c7fee74e66e281e9250f4a07d8bee158e8e6ef11453dbffd670740b8d
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+wasi-sdk: 34.0 sha256 b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
+host: Linux 7.0.0-44-generic x86_64, 4 cpus

@@ -1,0 +1,74 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.111
+ },
+ {
+  "label": null,
+  "script": "get permission proxmox | select id state | to json",
+  "exit": 0,
+  "stdout": "[{\"id\":\"instance-config\",\"state\":\"allowed\"},{\"id\":\"pve-api\",\"state\":\"ask\"}]\n",
+  "stderr": "",
+  "seconds": 0.032
+ },
+ {
+  "label": null,
+  "script": "get capability --plugin io.github.godspeed-you.proxmox | where capability == \"network.connect\" | to json",
+  "exit": 0,
+  "stdout": "[{\"id\":\"830c7fae-2206-4c44-946f-32df4942b105\",\"plugin\":\"io.github.godspeed-you.proxmox\",\"capability\":\"network.connect\",\"class\":\"optional\",\"decision\":\"deny\",\"scope\":null,\"enforcement\":\"broker\",\"duration\":\"session\",\"granted_at\":null,\"expires_at\":null,\"max_uses\":null,\"uses\":0,\"actions\":null,\"selector\":null,\"condition\":null,\"source\":\"default\",\"link\":null,\"purpose\":null,\"revoked_at\":null,\"permission\":null,\"profile\":null}]\n",
+  "stderr": "",
+  "seconds": 0.023
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11304 permission.required proxmox needs permission to connect to a Proxmox VE API endpoint (hosts=localhost ports=33977), and nobody can be asked here\n  help: a script never waits for a prompt and never assumes consent (K11P \u00a720.3); decide it deliberately: `set permission proxmox pve-api --decision allow --scope hosts=localhost --scope ports=33977`, or `grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=33977 --duration always`\n",
+  "seconds": 0.059
+ },
+ {
+  "label": "grant localhost:33977",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=33977 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"33977\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.024
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4]\n",
+  "stderr": "",
+  "seconds": 0.092
+ },
+ {
+  "label": null,
+  "script": "get capability --plugin io.github.godspeed-you.proxmox | where capability == \"filesystem.read\" | select scope | to json",
+  "exit": 0,
+  "stdout": "[{\"scope\":{\"paths\":[\"~/.config/ono-proxmox/instances.toml\",\"~/.config/ono-proxmox/credentials/*\",\"~/.config/ono-proxmox/ca/*\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.025
+ },
+ {
+  "label": null,
+  "script": "revoke capability filesystem.read --plugin io.github.godspeed-you.proxmox",
+  "exit": 0,
+  "stdout": "TARGET                         OPERATION              STATUS   CHANGED  DURATION\nono.capability-grant/1[000...  ono.capability.revoke  success  true          1ms\n",
+  "stderr": "",
+  "seconds": 0.027
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11301 capability.denied `filesystem.read` is not granted: denied by operator policy\n  help: `get capability --plugin <id>` shows what the package holds\n",
+  "seconds": 0.053
+ }
+]
