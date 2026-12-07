@@ -1,0 +1,7 @@
+{"data":[
+{"id":"node/pve9-a","type":"node","node":"pve9-a","status":"online","cpu":7.5,"mem":"lots","maxmem":-1},
+{"id":"qemu/9100","type":"qemu","vmid":9100,"node":"pve9-a","name":"ok","status":"running","template":2},
+{"id":"qemu/9101","type":"qemu","vmid":9101,"node":"pve9-a","name":"dup-a","status":"running"},
+{"id":"qemu/9101","type":"qemu","vmid":9101,"node":"pve9-b","name":"dup-b","status":"stopped"},
+{"id":"qemu/9102","type":"qemu","vmid":9102,"name":"no-node","status":"running"}
+]}

@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = ["crates/ono-provider-proxmox", "crates/ono-proxmox-https", "crates/ono-proxmox-plugin"]
+# `spikes/` is a separate, disposable workspace and never a dependency of these crates.
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/godspeed-you/ono-sendai-proxmox"
+publish = false
+
+[workspace.dependencies]
+# Core pinned by immutable commit: development baseline Ono v0.8.0 (ADR-0013, ADR-0017).
+ono-kuang-sdk = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+ono-kuang-protocol = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+ono-value = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+ono-core = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1"
+jiff = "0.2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+ono-provider-proxmox = { path = "crates/ono-provider-proxmox" }
+ono-proxmox-https = { path = "crates/ono-proxmox-https" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+panic = "deny"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

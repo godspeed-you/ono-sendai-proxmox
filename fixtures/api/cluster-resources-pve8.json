@@ -1,0 +1,11 @@
+{"data":[
+{"id":"node/pve8-a","type":"node","node":"pve8-a","status":"online","cpu":0.03,"maxcpu":2,"mem":1610612736,"maxmem":4294967296,"uptime":7200},
+{"id":"qemu/9100","type":"qemu","vmid":9100,"node":"pve8-a","name":"ono-vm-run","status":"running","template":0,"cpu":0.02,"maxcpu":1,"mem":67108864,"maxmem":134217728,"disk":0,"maxdisk":268435456,"uptime":900},
+{"id":"qemu/9101","type":"qemu","vmid":9101,"node":"pve8-a","name":"ono-vm-stop","status":"stopped","template":0,"cpu":0,"maxcpu":1,"mem":0,"maxmem":134217728},
+{"id":"qemu/9102","type":"qemu","vmid":9102,"node":"pve8-a","name":"ono-tmpl","status":"stopped","template":1},
+{"id":"lxc/9200","type":"lxc","vmid":9200,"node":"pve8-a","name":"ono-ct-run","status":"running","template":0,"cpu":0.01,"maxcpu":1,"mem":33554432,"maxmem":134217728,"disk":104857600,"maxdisk":1073741824,"uptime":600},
+{"id":"lxc/9201","type":"lxc","vmid":9201,"node":"pve8-a","name":"ono-ct-stop","status":"stopped","template":0},
+{"id":"storage/pve8-a/local","type":"storage","node":"pve8-a","storage":"local","status":"available","plugintype":"dir","shared":0,"content":"iso,vztmpl,backup","disk":3221225472,"maxdisk":42949672960},
+{"id":"storage/pve8-a/local-lvm","type":"storage","node":"pve8-a","storage":"local-lvm","status":"available","plugintype":"lvmthin","shared":0,"content":"images,rootdir","disk":0,"maxdisk":21474836480},
+{"id":"sdn/pve8-a/localnetwork","type":"sdn","node":"pve8-a","sdn":"localnetwork","status":"ok"}
+]}
