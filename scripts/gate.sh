@@ -54,5 +54,8 @@ stage real         python3 tests/real/run_real.py "$ONO" "$EVIDENCE/real"
 stage signing      python3 tests/real/run_signing.py "$ONO" "$KUANG_SIGN" "$EVIDENCE/signing"
 sha256sum dist/proxmox/runtime/proxmox.wasm dist/proxmox/manifest.yaml dist/proxmox/contributions/*.yaml > "$EVIDENCE/artifact.sha256"
 stat -c '%s %n' dist/proxmox/runtime/proxmox.wasm >> "$EVIDENCE/artifact.sha256"
+# Public repository: no home paths, user names or host names in evidence.
+find "$EVIDENCE" -type f \( -name '*.log' -o -name '*.txt' -o -name '*.json' -o -name '*.tsv' -o -name '*.sha256' \) -print0 \
+  | xargs -0 sed -i -e "s|$HOME|~|g" -e "s|$(hostname)|<host>|g" -e "s|$USER|<user>|g"
 cat "$SUMMARY"
 exit "$FAILED"
