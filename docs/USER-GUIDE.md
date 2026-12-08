@@ -1,6 +1,6 @@
 # Ono-Sendai Proxmox — user guide (v0.1.0)
 
-Read-only access to Proxmox VE clusters, nodes, QEMU VMs, LXC containers and storage views as typed Ono values, over the PVE REST API. v0.1.0 is **not released**; this guide describes the implemented behaviour of the integration candidate on Ono v0.8.0 (development baseline). Commands that are not listed here do not exist.
+Read-only access to Proxmox VE clusters, nodes, QEMU VMs, LXC containers and storage views as typed Ono values, over the PVE REST API. v0.1.0 is **not released**; this guide describes the implemented behaviour of the integration candidate on Ono v0.9.1 (release baseline; requires Ono 0.9.1 or later within 0.9.x). Commands that are not listed here do not exist.
 
 ## What you get, and what you do not
 
@@ -57,12 +57,12 @@ install plugin path:/path/to/proxmox --confirm      # or from a catalog, after v
 
 Installation grants read access to the three paths above and nothing else. It grants **no network access**. Each endpoint is granted separately, for exactly its host and port:
 
-- interactively: the first read asks `hosts=<host> ports=<port>`; answer `a` (always) or `s` (this session);
+- interactively: the first read asks `hosts=<host> ports=<port>`; answer `a` (always) or `s` (this session) and press Enter — any other answer denies the endpoint for the rest of the session;
 - in scripts: `grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=<host> --scope ports=<port> --duration always`
 
 Never grant `network.connect` without both `hosts` and `ports`, and never use `set permission … pve-api --decision allow` without both scopes.
 
-**Known limitation (Ono v0.8.0):** Ono keeps only one network grant for the package at a time — a new grant (explicit or interactive "always") replaces the previous one. With several instances, grant the endpoint of the instance you are about to read before switching (core dependency C-12).
+**Known limitation (Ono v0.8.0 and v0.9.1):** Ono keeps only one network grant for the package at a time — a new grant (explicit or interactive "always") replaces the previous one. With several instances, grant the endpoint of the instance you are about to read before switching (core dependency C-12).
 
 The package shows as `degraded` ("network.connect not granted") until an endpoint is granted; that is expected.
 
@@ -100,7 +100,7 @@ Every record carries `instance`, `native_kind`, `locator`, `backend`, `source_ro
 ## 6. Security notes
 
 - Enforced by Ono's broker: which host/port the package may connect to and which files it may read. **Enforced only by the package's own code:** GET-only, the route allowlist, TLS verification. Ono cannot see HTTP methods.
-- The token is read into the package's memory for each request; Ono v0.8.0 has no credential mediation. Protect the token file (0600) and keep the token audit-only.
+- The token is read into the package's memory for each request; Ono (v0.8.0, v0.9.1) has no credential mediation (core C-04). Protect the token file (0600) and keep the token audit-only.
 - Proxmox names, notes and tags are treated as data and passed through unchanged.
 - Use **Ono 0.9.1 or later** (within 0.9.x). Ono v0.8.0 and v0.9.0 have security findings about network grant scopes that v0.9.1 fixes; the package cannot detect the shell version itself, so the minimum is your responsibility. On any version, grant exactly one host and port as described above.
 

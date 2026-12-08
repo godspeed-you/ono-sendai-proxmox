@@ -1,4 +1,43 @@
-# v0.1.0 evidence — development baseline (Ono v0.8.0)
+# v0.1.0 evidence
+
+Two baselines (ADR-0017, ADR-0023). The **release baseline** (Ono v0.9.1) section below is current; the development-baseline section that follows is kept as recorded on 2026-12-07. Neither is a release: no live Proxmox test has run.
+
+## Release baseline — Ono v0.9.1 (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Implementation revision tested | `2fa46a487ac2dc1b7dbccf170336e5839597b56f` (code unchanged since `69ded40` except the SDK pin `ac37adf`) |
+| Ono runtime | 0.9.1 release binary from `ono_0.9.1_amd64.deb` (verified, `gate-release-baseline/core-release-verification.txt`), binary sha256 `ed847347…e746`, its `kuang-compile` beside it; isolated HOME per test, never installed system-wide |
+| Core/SDK | `160376064d16073845bc694bbb4cd8dcd3d3b43e` = tag `v0.9.1` (git rev in `Cargo.lock`) |
+| Component | sha256 `6e6dd93a99457192880f93423f6eed7809c3174d6b1df1b01b9ae52df12dc762`, 1,501,089 bytes (`gate-release-baseline/artifact.sha256`) |
+| Toolchain | Rust 1.95.0, wasm32-wasip2, wasi-sdk 34.0 (sha256 `b761e3a0…84b2c4`) |
+| Proxmox | **none contacted**; local fixture servers only |
+| Gate command | `cargo clean` then `ONO=<deb>/usr/bin/ono KUANG_SIGN=… scripts/gate.sh docs/evidence/v0.1.0/gate-release-baseline` — all 10 stages PASS (42 native tests, 13/13 real-host cases, 6/6 signing cases) |
+
+| Gate | Release-baseline result | Status |
+|---|---|---|
+| F-G00 | Freeze checksums verified; pins and contract digests at `16037606` recorded; plugin guidelines unchanged since `b4e0f2f9`; DEPENDENCIES current; core artifacts verified with cosign against the release workflow identity for `refs/tags/v0.9.1`, deb digest in `SHA256SUMS` and signed provenance (O-07 done) | **PASS** (review) |
+| F-G01 | real PASS (R01); contract NOT RUN | **NOT RUN** (contract tier) |
+| F-G02 | fixture and real PASS (R02–R04); O-10 re-run: grants still replace each other (C-12 unchanged); live BLOCKED | **BLOCKED** (C-12, lab) |
+| F-G03 | fixture and real PASS (R05, R06, broker refuses other hosts and ports); contract NOT RUN; live BLOCKED | **BLOCKED** (lab) |
+| F-G04 | real PASS (R07, R08); contract NOT RUN; live BLOCKED | **BLOCKED** (lab) |
+| F-G05 | unit/fixture/real PASS (R09); O-12 re-run PASS; live BLOCKED | **BLOCKED** (lab) |
+| F-G06 | fixture/real PASS (R10, R11); live BLOCKED | **BLOCKED** (lab) |
+| F-G07 | fixture/real PASS (R11) | **PASS** (release baseline) |
+| F-G08 | all budgets met except TCP connect ≤ 5 s: the host's `network.connect` timeout is still 10 s in v0.9.1 (C-15); 10,000 rows 0.93 s ×3 incl. start-up, 2 requests, 8.9 MiB component memory; 15.38 MiB answer processed (114.1 MB of 128 MiB); > 16 MiB refused cleanly, package stays loaded | **FAIL** (C-15, D-12) |
+| F-G09 | real PASS (R13); live BLOCKED | **BLOCKED** (lab) |
+| F-G10 | live only | **BLOCKED** (lab) |
+| F-G11 | all local checks and signing PASS; CI tier NOT RUN | **NOT RUN** (CI tier, D-14) |
+| F-G12 | gate set re-run on the release baseline: done (this section); open: F-G08 FAIL, lab, contract and CI tiers | **BLOCKED** |
+| F-G13 | unit/real PASS (R02) | **PASS** (release baseline) |
+| F-G14 | fixture/real PASS (R09); live BLOCKED | **BLOCKED** (lab) |
+| F-G15 | C-07 resolved by the release baseline; open: D-04 signing setup, D-10 reporting, D-12, authorization | **BLOCKED** |
+
+Phase A re-run on v0.9.1 (`phase-a-release-baseline/`): O-12 PASS as before. O-10 negative as before: a second grant replaces the first. On v0.9.1 the interactive consent reads a line, not a key (`tests/real/phase_a_o10_jit.py` now sends Enter); an unrecognized answer is recorded as a session-wide **deny** (fail-closed).
+
+Measurements (same machine as below): gate from a clean target directory 6 min 55 s wall, 1.64 GB peak RSS; resources in `gate-release-baseline/resources.log`.
+
+# Development baseline — Ono v0.8.0 (2026-12-07)
 
 Integration-candidate evidence for the frozen v0.1.0 specification (`docs/specs/v0.1.0-foundation/FREEZE.md`). **This is not release evidence:** every gate must be re-run on the release baseline (ADR-0017), and no live Proxmox test has run.
 

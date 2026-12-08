@@ -1,16 +1,16 @@
 # ADR-0023: Release baseline core v0.9.1
 
 Date: 2026-12-08
-Status: Proposed — tentative until the core `v0.9.1` tag and release exist; accepted when the gate passes on the released binary (§Verification)
+Status: Accepted 2026-12-08 (owner direction to adopt v0.9.1 once released; core v0.9.1 published 2026-12-08, gate PASS on the released binary)
 Amends: ADR-0017 (chooses the release baseline it left open); ADR-0013 (pin)
 
 ## Context
 
-ADR-0017 requires a stable core release that resolves the release-blocking findings behind C-07 before v0.1.0 is published. Core v0.9.1 is a hardening release that addresses them. On 2026-12-08 it was complete on the core's release branch at `160376064d16073845bc694bbb4cd8dcd3d3b43e` but not tagged or released.
+ADR-0017 requires a stable core release that resolves the release-blocking findings behind C-07 before v0.1.0 is published. Core v0.9.1 is a hardening release that addresses them. On 2026-12-08 it was complete on the core's release branch at `160376064d16073845bc694bbb4cd8dcd3d3b43e`; the same day it was released as tag `v0.9.1` on that commit, with security advisories GHSA-2hpr-3qh9-p844, GHSA-vcxr-mq7q-27rv, GHSA-gfcf-v53h-4gf3.
 
 ## Decision
 
-- **Release baseline:** core **v0.9.1**. The SDK crates (`ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value`, `ono-core`) are pinned by `rev` to the release commit. Until the tag exists the pin is the candidate commit `16037606`; if the tag names a different commit, the pin moves to the tag commit and every gate runs again.
+- **Release baseline:** core **v0.9.1**. The SDK crates (`ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value`, `ono-core`) are pinned by `rev` to the release commit `160376064d16073845bc694bbb4cd8dcd3d3b43e` (tag `v0.9.1`).
 - **Development baseline** stays v0.8.0 for the recorded evidence; new evidence is collected on the release baseline.
 - **Declared range:** `ono >= 0.9.1, < 0.10.0`; manifest `kuang_api: ">=11.3 <12"` unchanged (v0.9.1 still serves `kuang-host/11.3`).
 - **Contract delta v0.8.0 → v0.9.1** (KUANG/11 contracts; plugin guidelines unchanged since `b4e0f2f9`):
@@ -34,5 +34,5 @@ ADR-0017 requires a stable core release that resolves the release-blocking findi
 
 ## Verification
 
-- 2026-12-08: full gate on the candidate commit's binary (SDK pinned to `16037606`): all 10 stages PASS (13/13 real-host, 6/6 signing). Evidence held privately until the core advisories are public; not release evidence.
-- To accept: v0.9.1 tag commit equals the pin (or re-pin); release binary and `kuang-compile` checked against `SHA256SUMS` and Sigstore (ADR-0018); full gate on that binary; evidence committed under `docs/evidence/v0.1.0/gate-release-baseline/`. IDs F13, F14; gates F-G00, F-G12.
+- 2026-12-08: full gate on the candidate commit's binary (SDK pinned to `16037606`): all 10 stages PASS (13/13 real-host, 6/6 signing). Candidate evidence, not committed; superseded by the release run below.
+- 2026-12-08, release: tag `v0.9.1` = pinned commit; `SHA256SUMS` and `build-provenance.json` verified with cosign against the core release workflow identity for `refs/tags/v0.9.1`; `ono_0.9.1_amd64.deb` matches `SHA256SUMS` and the provenance (source commit `16037606`); full gate on the released `ono` and its `kuang-compile`: all 10 stages PASS; Phase A re-run (O-12 PASS, O-10 still negative). Evidence: `docs/evidence/v0.1.0/gate-release-baseline/`, `phase-a-release-baseline/`. IDs F13, F14; gates F-G00, F-G12.

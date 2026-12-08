@@ -1,0 +1,48 @@
+# O-10 interactive JIT consent (pty), answer 'a' + Enter — 2026-12-08T19:59:18Z, ono 0.9.1
+Ono-Sendai/0.9.1  local  linux/x86_64
+SYSTEM / <host>   local
+
+ exits
+   COMPUTE        4
+   NETWORK        7
+   STORAGE        4
+   CONTAINERS     12
+   IDENTITY       3
+   DEVICES        264
+
+ 248 more neighbours not shown - `near` lists them
+local://$WORK > get pve-vm --instance lab8 | count
+
+Proxmox needs permission to connect to a Proxmox VE API endpoint:
+  hosts=localhost ports=40651
+
+Reason:
+  send read-only GET requests to the configured endpoint of the selected instance; decided per endpoint, for exactly its host and port
+
+Allow this?
+  [o] once  [s] this session  [a] always for this scope  [n] deny  [d] details
+> a
+Allowed hosts=localhost ports=40651 for Proxmox.
+VALUE
+4
+local://$WORK > get pve-vm --instance lab9 | count
+
+Proxmox needs permission to connect to a Proxmox VE API endpoint:
+  hosts=127.0.0.1 ports=49115
+
+Reason:
+  send read-only GET requests to the configured endpoint of the selected instance; decided per endpoint, for exactly its host and port
+
+Allow this?
+  [o] once  [s] this session  [a] always for this scope  [n] deny  [d] details
+> a
+Allowed hosts=127.0.0.1 ports=49115 for Proxmox.
+VALUE
+4
+local://$WORK > exit
+
+=== grants after the interactive session
+[{"scope":{"hosts":["127.0.0.1"],"ports":["49115"]},"duration":"always"}]
+
+=== non-interactive afterwards: 0 ['[4]'] ['ono: error: Ono-Sendai-K11304 permission.required proxmox needs permission to connect to a Proxmox VE API endpoint (hosts=localhost ports=40651), and nobody can be asked here']
+exit=0

@@ -13,15 +13,15 @@ No implementation exists. The following are intended release scopes, not support
 | Pools/HA/firewall/SDN | unspecified | unspecified | unspecified | unspecified | — |
 | Cross-system identity | future v0.6 | future | future | n/a | — |
 
-## v0.1.0 acceptance status (development baseline, implementation `787d492`)
+## v0.1.0 acceptance status (release baseline Ono v0.9.1, implementation `2fa46a4`)
 
-Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/README.md). A PASS here is a development-baseline PASS; every gate re-runs on the release baseline (ADR-0017).
+Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/README.md). Statuses are from the gate run on the released Ono v0.9.1 binary (ADR-0023); the development-baseline results (Ono v0.8.0) are kept in the same file.
 
 | Gate | Status | Reason if not PASS |
 |---|---|---|
-| F-G00 | BLOCKED | release baseline not chosen; O-07 |
+| F-G00 | PASS | — (review; core artifacts verified, O-07) |
 | F-G01 | NOT RUN | contract tier not run (real tier PASS) |
-| F-G02 | BLOCKED | core C-12 (O-10 negative); lab |
+| F-G02 | BLOCKED | core C-12 (O-10 negative, unchanged on v0.9.1); lab |
 | F-G03 | BLOCKED | lab (fixture and real PASS; contract NOT RUN) |
 | F-G04 | BLOCKED | lab (real PASS; contract NOT RUN) |
 | F-G05 | BLOCKED | lab (unit, fixture, real PASS) |
@@ -31,10 +31,10 @@ Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/RE
 | F-G09 | BLOCKED | lab (real PASS) |
 | F-G10 | BLOCKED | lab |
 | F-G11 | NOT RUN | CI tier (all local checks and signing PASS) |
-| F-G12 | BLOCKED | release baseline |
+| F-G12 | BLOCKED | gate set re-run on v0.9.1 done; F-G08 FAIL, lab, contract and CI tiers open |
 | F-G13 | PASS | — |
 | F-G14 | BLOCKED | lab (fixture, real PASS) |
-| F-G15 | BLOCKED | C-07, D-04, D-10, authorization |
+| F-G15 | BLOCKED | D-04, D-10, D-12, authorization (C-07 resolved in v0.9.1) |
 
 Requirement implementation (F01–F16): all implemented in code with tests, except F10's connect budget (C-15) and the coexisting multi-instance grants of F02 (core C-12, documented sequential workaround).
 

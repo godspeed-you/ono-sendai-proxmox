@@ -1,6 +1,6 @@
 # Core dependency ledger
 
-Upstream capabilities this provider needs from Ono-Sendai core, verified against the pinned baseline: **core `v0.8.0` = `f31bd7a95e224b3670977c7b2374c21736ff68e9`**, plugin guidelines 0.2.0 at `b4e0f2f9769ee3a38201caa35243203f052c35ae`. Evidence: [feasibility evidence](evidence/feasibility/2026-12-07/README.md), [architecture and feasibility review](reviews/2026-12-07-architecture-feasibility.md). Required by PSG-004 and PSG-047.
+Upstream capabilities this provider needs from Ono-Sendai core, verified against the development baseline **core `v0.8.0` = `f31bd7a95e224b3670977c7b2374c21736ff68e9`** and re-checked on the release baseline **core `v0.9.1` = `160376064d16073845bc694bbb4cd8dcd3d3b43e`** (ADR-0023, 2026-12-08), plugin guidelines 0.2.0 at `b4e0f2f9769ee3a38201caa35243203f052c35ae`. Evidence: [feasibility evidence](evidence/feasibility/2026-12-07/README.md), [architecture and feasibility review](reviews/2026-12-07-architecture-feasibility.md). Required by PSG-004 and PSG-047.
 
 This repository does not modify core and has filed no upstream issue. The drafts in §3 are for the maintainer to file, after the deduplication recorded there.
 
@@ -21,16 +21,16 @@ Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing
 | C-04 | Credential mediation | Debt (ADR-0007 residual risk: token in component memory) | strict token file handling, canary tests |
 | C-05 | Brokered TLS / HTTP | Debt (ADR-0008, ADR-0019) | in-component TLS, mandatory verification |
 | C-06 | Host-enforced HTTP operation policy | Debt (ADR-0010) | GET-only and route allowlist in code; audit-only token |
-| C-07 | `network.connect` scope enforcement | **Resolved in core v0.9.1** (release baseline, ADR-0023; tentative until the v0.9.1 release) — was Release (§4) | manifest never requests an install-time network grant; every grant names exact host and port; tests show broker refusals for other hosts/ports |
+| C-07 | `network.connect` scope enforcement | **Resolved in core v0.9.1** (release baseline, ADR-0023; advisories GHSA-2hpr-3qh9-p844, GHSA-vcxr-mq7q-27rv, GHSA-gfcf-v53h-4gf3) — was Release (§4) | manifest never requests an install-time network grant; every grant names exact host and port; tests show broker refusals for other hosts/ports |
 | C-08 | Identity tier of contributed places (and name-based pin rebinding) | v0.1: avoided by design; v0.2: Spec + Dev blocker (§0.1) | identity-less schemas (ADR-0020) |
 | C-09 | Coverage/freshness metadata | Debt (ADR-0012) | typed fields |
 | C-10 | Native process isolation | Not applicable to v0.1.0 (no child processes; component is T2) | — |
 | C-11 | Shared plugin conformance suite | Debt | repository-local gates |
-| C-12 | Grant expression and replacement | **Integ — confirmed 2026-12-07 (O-10 negative):** a second explicit grant, a multi-value `set permission` and a second interactive "always" consent each replace the previous `network.connect` grant; two endpoints cannot be granted at once on v0.8.0. Blocks the real/live multi-instance witness of F-G02; sequential re-granting works | user guide documents sequential granting |
+| C-12 | Grant expression and replacement | **Integ — confirmed 2026-12-07 (O-10 negative):** a second explicit grant, a multi-value `set permission` and a second interactive "always" consent each replace the previous `network.connect` grant; two endpoints cannot be granted at once on v0.8.0. Blocks the real/live multi-instance witness of F-G02; sequential re-granting works. **Unchanged on v0.9.1** (O-10 re-run 2026-12-08) | user guide documents sequential granting |
 | C-13 | `network.close` after completion quarantines | Debt | never close a completed connection (F10) |
 | C-14 | Risk floor of read-only commands | **Resolved by design, verified**: reads are target providers; `help get pve-vm` shows `risk read (declared by the contributing package)` | — |
-| C-15 | Host-side connect timeout of `network.connect` | **Spec conflict (owner decision D-12):** the call blocks in the host for up to 10 s (core `kuang_services.rs`); the plugin cannot enforce the frozen F10 "TCP connect ≤ 5 s". F-G08 FAIL | none possible without a core deadline parameter |
-| C-16 | `unsafe-libyaml` unmaintained (RUSTSEC-2024-0449) via core `ono-value` | Debt (not a vulnerability); `deny.toml` exception with reason; re-evaluate at the release baseline | — |
+| C-15 | Host-side connect timeout of `network.connect` | **Spec conflict (owner decision D-12):** the call blocks in the host for up to 10 s (core `kuang_services.rs`); the plugin cannot enforce the frozen F10 "TCP connect ≤ 5 s". F-G08 FAIL. **Unchanged in v0.9.1** | none possible without a core deadline parameter |
+| C-16 | `unsafe-libyaml` unmaintained (RUSTSEC-2024-0449) via core `ono-value` | Debt (not a vulnerability); `deny.toml` exception with reason; re-evaluated at the release baseline v0.9.1: still present (via `serde_yaml_ng`), exception kept | — |
 
 No entry is a development blocker for v0.1.0. Spec blockers are listed in §0.1 and the final readiness review.
 
@@ -131,7 +131,7 @@ Each entry: existing contract → actual limitation → affected requirements �
 - **Affected.** F03, F04, F12; the T2 network boundary of this package.
 - **Safe temporary behaviour (plugin side; not a core boundary).** The package never relies on an install-time network grant: `network.connect` is requested with phase `jit`/`explicit`, and every grant names an exact host and port (F04). Tests demonstrate broker refusals for other hosts and ports.
 - **Classification.** Public release blocker until a stable core release resolves the finding (ADR-0017).
-- **Resolution (2026-12-08).** Core v0.9.1 resolves the findings (core ADR-1483–ADR-1486; advisories published with the release). The plugin gate passes on the v0.9.1 candidate; release baseline v0.9.1 (ADR-0023). Residual: the manifest cannot exclude older, affected hosts (host API unchanged at 11.3); the minimum `ono 0.9.1` is documented, not enforced.
+- **Resolution (2026-12-08).** Core v0.9.1 resolves the findings (core ADR-1483–ADR-1486; advisories GHSA-2hpr-3qh9-p844, GHSA-vcxr-mq7q-27rv, GHSA-gfcf-v53h-4gf3, published 2026-12-08). The plugin gate passes on the released v0.9.1 binary; release baseline v0.9.1 (ADR-0023). Residual: the manifest cannot exclude older, affected hosts (host API unchanged at 11.3); the minimum `ono 0.9.1` is documented, not enforced.
 
 ### C-08 Per-object identity assurance and contributed identity tier
 
@@ -212,7 +212,7 @@ Each draft's body is the corresponding §2 entry (contract, observed limitation 
 
 The scope-enforcement findings behind C-07 (and one related source observation) are handled confidentially. A triage dossier with evidence, reproduction instructions, affected versions and suggested remediation was prepared for the owner **outside this repository** and has not been published or filed. The core repository has GitHub private vulnerability reporting enabled; filing and disclosure are the owner's decisions. The findings are present in the core v0.9.0 candidate as well as v0.8.0; the owner was advised to triage them before tagging v0.9.0. Public documents in this repository add no further detail.
 
-Update 2026-12-08: core v0.9.1 resolves the findings; its security advisories are published with the release. This repository publishes no reproduction material.
+Update 2026-12-08: core v0.9.1 resolves the findings; its security advisories (GHSA-2hpr-3qh9-p844, GHSA-vcxr-mq7q-27rv, GHSA-gfcf-v53h-4gf3) were published with the release. This repository publishes no reproduction material.
 
 ### C-15 Host-side connect timeout
 

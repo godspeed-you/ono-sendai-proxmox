@@ -1,0 +1,54 @@
+# Core release baseline verification (F-G00, O-07) — 2026-12-08T20:00:54Z
+release: https://github.com/godspeed-you/ono-sendai/releases/tag/v0.9.1 (published 2026-12-08T18:42:42Z)
+tag v0.9.1 -> commit 160376064d16073845bc694bbb4cd8dcd3d3b43e
+SDK pin (Cargo.lock): ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e
+verifier: cosign v3.1.6 (sigstore/cosign release binary, sha256 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6, matched cosign_checksums.txt)
+
+## SHA256SUMS (as published)
+c7bf68e7c6b30a7cfec8d1b8019fdb162260f9691c766a20a888564730244281  build-inputs.json
+3b7c273998bbe789141b2c72cd61b16b41c783988f533261745c1a1656f163a9  ono-0.9.1-1.aarch64.rpm
+411d052df89ceed1a370e078f41ada4778aa38bbace3e8317ac486c347309d27  ono-0.9.1-1.x86_64.rpm
+26c3e2778e80a628c054dcb05378748309d3534cf9b189c8335d454ab1d6d7d6  ono_0.9.1_amd64.deb
+29800536f07391ce54e72f386f048cc65ecf1f8a76ace67023d839617f9e1b2c  ono_0.9.1_arm64.deb
+
+## commands (core docs/releases/v0.9.1.md, 'Verifying a release'), in the download directory
+$ cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp '^https://github\.com/godspeed-you/ono-sendai/\.github/workflows/release\.yml@refs/tags/v' SHA256SUMS
+$ sha256sum --check --strict --ignore-missing SHA256SUMS
+$ cosign verify-blob --bundle build-provenance.json.sigstore.json (same identity) build-provenance.json; grep <deb sha256> build-provenance.json
+$ cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/godspeed-you/ono-sendai/.github/workflows/release.yml@refs/tags/v0.9.1 SHA256SUMS
+
+## output
+== SHA256SUMS
+Verified OK
+exit=0
+== sha256sum
+ono_0.9.1_amd64.deb: OK
+exit=0
+== provenance
+Verified OK
+exit=0
+deb sha256 found in build-provenance.json: 1 match
+refs/tags/v0.9.1
+"source_commit": "160376064d16073845bc694bbb4cd8dcd3d3b43e"
+Verified OK
+ed847347bab2889ff22fc1a23223680d4927c9a12ce774ae1d9ad6d3254de746  deb:/usr/bin/ono
+53f3dfc7d8d8e55c739d6815382cbbc7e8144bbc09d5164f8977297beb4697c8  deb:/usr/bin/kuang-compile
+ono 0.9.1
+
+## contract digests at 160376064d16 (sha256 of the blob)
+256856e1e3b30d1afd0fcd1f7442799d2d3ae182e8323ef2a6c70ed09a241bf0  docs/architecture/external-system-provider.md
+7ead5d10e44deeff30afd018d5ea3c4a72f0d85306d978711e8089db43e37d5f  docs/contracts/kuang/assistants.v1.yaml
+94bbbbd2f2b63262633d725d395f80230a52e8805882d58483977f4b37c93688  docs/contracts/kuang/bootstrap-catalog.yaml
+2ad07ebf1e43552bb44d5a3b9b238d0ecc12d32c0753b8d9b02f0470e52d26e9  docs/contracts/kuang/capabilities.v1.yaml
+17f2f8982bf7c82823bf4131b66b6eb0d8c225b21013b37b05d59b9ca4b55a69  docs/contracts/kuang/catalog.v1.yaml
+88b4b8fbc15b28f8c95a169246d70f183a9cb26579b15126923468af16efbb3f  docs/contracts/kuang/contributions.v1.yaml
+b43c0595859861f897cf00a772fb84385959b4d7240a9e71bba61dd2d376a7e4  docs/contracts/kuang/errors.v1.yaml
+76812d958e75e607560365011b4d2fe0e149ff6d997fe6b27da8f86cd38f1a57  docs/contracts/kuang/lifecycle.v1.yaml
+4707f099dd3028be7d24377ab28eacf8af63e54d8eed64a6abba59fe34721a90  docs/contracts/kuang/manifest.v1.yaml
+0a897a1179a5f42ae8e191471670426056447e4225003a1ef3080103421b75e6  docs/contracts/kuang/model-broker.v1.yaml
+793feb8a4e2937a977e9da593a15ac5306b89153af23714a04c614be8cdc0f02  docs/contracts/kuang/permissions.v1.yaml
+1eb39c5278e63fe75ffb329cf634bca32856ad9396d7a5f91806c7ddf8fafa4c  docs/contracts/kuang/protocol.v1.yaml
+6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66  docs/contracts/kuang/sigstore-trust-root.json
+
+## plugin guidelines unchanged since b4e0f2f9
+(empty = no change)

@@ -1,0 +1,50 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.121
+ },
+ {
+  "label": "grant localhost:33985",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=33985 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"33985\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.032
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | where vmid == 9100 | select instance locator name node | to json",
+  "exit": 0,
+  "stdout": "[{\"instance\":\"lab9\",\"locator\":\"qemu/9100\",\"name\":\"ono-vm-run\",\"node\":\"pve9-a\"}]\n",
+  "stderr": "",
+  "seconds": 0.097
+ },
+ {
+  "label": "grant 127.0.0.1:33107",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=127.0.0.1 --scope ports=33107 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"127.0.0.1\"],\"ports\":[\"33107\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.022
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab8 | where vmid == 9100 | select instance locator name node | to json",
+  "exit": 0,
+  "stdout": "[{\"instance\":\"lab8\",\"locator\":\"qemu/9100\",\"name\":\"ono-vm-run\",\"node\":\"pve8-a\"}]\n",
+  "stderr": "",
+  "seconds": 0.09
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11302 capability.scope_violation `network.connect` is granted, but `localhost` is outside the granted scope\n  help: widen the scope deliberately with `grant capability --scope`, or leave it\n",
+  "seconds": 0.06
+ }
+]

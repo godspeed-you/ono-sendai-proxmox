@@ -1,0 +1,30 @@
+# O-10 explicit grants — 2026-12-08T19:57:47Z, ono 0.9.1
+{
+ "a_two_grant_capability": {
+  "exit": 0,
+  "stdout": [
+   "[4]"
+  ],
+  "stderr": [
+   "ono: error: Ono-Sendai-K11302 capability.scope_violation `network.connect` is granted, but `localhost` is outside the granted scope",
+   "  help: widen the scope deliberately with `grant capability --scope`, or leave it"
+  ],
+  "grants": "[{\"scope\":{\"hosts\":[\"127.0.0.1\"],\"ports\":[\"35631\"]}}]"
+ },
+ "b_set_permission": {
+  "exit": 0,
+  "stdout": "[{\"plugin\":\"io.github.godspeed-you.proxmox\",\"id\":\"pve-api\",\"title\":\"Connect to a Proxmox VE API endpoint\",\"purpose\":\"send read-only GET requests to the configured endpoint of the selected instance; decided per endpoint, for exactly its host and port\",\"kind\":\"external-observe\",\"phase\":\"jit\",\"risk\":\"o",
+  "stderr": []
+ },
+ "b_after": {
+  "exit": 0,
+  "stdout": [
+   "[4]"
+  ],
+  "stderr": [
+   "ono: error: Ono-Sendai-K11304 permission.required proxmox needs permission to connect to a Proxmox VE API endpoint (hosts=localhost ports=36103), and nobody can be asked here",
+   "  help: a script never waits for a prompt and never assumes consent (K11P \u00a720.3); decide it deliberately: `set permission proxmox pve-api --decision allow --scope hosts=localhost --scope ports=36103`, or `grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=36103 --duration always`"
+  ]
+ }
+}
+exit=0

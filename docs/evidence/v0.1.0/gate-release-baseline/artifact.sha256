@@ -1,0 +1,5 @@
+6e6dd93a99457192880f93423f6eed7809c3174d6b1df1b01b9ae52df12dc762  dist/proxmox/runtime/proxmox.wasm
+5eafcccb34aa52787c491757b3dfd2267de52fc23feb6b9dd86719face56f583  dist/proxmox/manifest.yaml
+7fa6c9a73ec705bff068f1c5105a1e4243af46071bac9aad9ed906ecb6669559  dist/proxmox/contributions/schemas.yaml
+c465945d903e379cf335a3992a3cf367fdef4cae070e92c4461f6e5874e1172f  dist/proxmox/contributions/targets.yaml
+1501089 dist/proxmox/runtime/proxmox.wasm

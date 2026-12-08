@@ -1,0 +1,90 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.129
+ },
+ {
+  "label": "grant localhost:41409",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=41409 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"41409\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.034
+ },
+ {
+  "label": null,
+  "script": "get pve-cluster --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[1]\n",
+  "stderr": "",
+  "seconds": 0.127
+ },
+ {
+  "label": null,
+  "script": "get pve-node --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[2]\n",
+  "stderr": "",
+  "seconds": 0.092
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4]\n",
+  "stderr": "",
+  "seconds": 0.092
+ },
+ {
+  "label": null,
+  "script": "get pve-container --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[1]\n",
+  "stderr": "",
+  "seconds": 0.091
+ },
+ {
+  "label": null,
+  "script": "get pve-storage --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[3]\n",
+  "stderr": "",
+  "seconds": 0.091
+ },
+ {
+  "label": "grant localhost:35283",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=35283 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"35283\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.023
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance redir | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0401 provider.unavailable instance `redir`: GET /cluster/resources: unavailable [redirect]: redirect not followed\n",
+  "seconds": 0.093
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance otherport | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11302 capability.scope_violation `network.connect` is granted, but `41410` is outside the granted scope\n  help: widen the scope deliberately with `grant capability --scope`, or leave it\n",
+  "seconds": 0.06
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance otherhost | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11302 capability.scope_violation `network.connect` is granted, but `127.0.0.1` is outside the granted scope\n  help: widen the scope deliberately with `grant capability --scope`, or leave it\n",
+  "seconds": 0.059
+ }
+]
