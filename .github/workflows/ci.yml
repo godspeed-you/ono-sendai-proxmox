@@ -1,0 +1,154 @@
+# CI tier of the v0.1.0 gate (ACCEPTANCE F-G11; owner decision D-14, 2026-12-08).
+#
+# Runs every independently executable check through scripts/gate.sh, split into jobs. A green run
+# means "all local checks passed" — never acceptance: the live Proxmox tier, owner/review gates
+# and open core dependencies are outside it (each job's COVERAGE-SCOPE.md and the run summary).
+#
+# Supply chain: third-party actions pinned by full commit SHA; toolchain pinned by
+# rust-toolchain.toml; tools, wasi-sdk and the Ono release pinned by digest in scripts/pins.env and
+# scripts/env.sh, the Ono release additionally verified with Sigstore against the core release
+# workflow identity. No secrets are used; no package is published; nothing contacts Proxmox.
+name: ci
+
+on:
+  push:
+    branches: [main, implementation-v010]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "4"
+  CARGO_INCREMENTAL: "0"
+  # Hosted runners have ~14 GiB free; the 20 GiB floor is the local default (AGENTS.md).
+  GATE_DISK_FLOOR_GIB: "5"
+
+jobs:
+  static:
+    name: static checks (format, lint, unit/fixture tests, supply chain, spec digest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-static-${{ hashFiles('Cargo.lock', 'tests/contract/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: gate — static stages
+        run: GATE_STAGES="tools spec-freeze fmt clippy test lockfile deny audit" scripts/gate.sh evidence/static
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: evidence-static
+          path: evidence/static
+          retention-days: 30
+
+  build:
+    name: reproducible wasm build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-build-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: gate — build and reproducibility
+        run: GATE_STAGES="build repro" scripts/gate.sh evidence/build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-unsigned
+          path: dist/proxmox
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: evidence-build
+          path: evidence/build
+          retention-days: 30
+
+  runtime:
+    name: verified Ono release — real host, signing, contract, C-17 probe
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-runtime-${{ hashFiles('tests/contract/Cargo.lock', 'rust-toolchain.toml', 'scripts/pins.env') }}
+      - name: toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-unsigned
+          path: dist/proxmox
+      - name: gate — runtime stages
+        run: GATE_STAGES="tools core-release real signing contract min-version" scripts/gate.sh evidence/runtime
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: evidence-runtime
+          path: evidence/runtime
+          retention-days: 30
+
+  summary:
+    name: summary (local checks vs. acceptance coverage)
+    needs: [static, build, runtime]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: evidence-*
+          path: evidence
+      - name: write the run summary
+        env:
+          RESULTS: ${{ needs.static.result }} ${{ needs.build.result }} ${{ needs.runtime.result }}
+        run: |
+          {
+            echo "## Local checks"
+            for job in static build runtime; do
+              echo; echo "### $job"
+              if [ -f "evidence/evidence-$job/summary.tsv" ]; then
+                echo; echo "| stage | status | exit | seconds |"; echo "|---|---|---|---|"
+                tail -n +2 "evidence/evidence-$job/summary.tsv" | sed 's/\t/ | /g; s/^/| /; s/$/ |/'
+              else
+                echo "no evidence (job did not run to the summary)"
+              fi
+            done
+            echo; echo "## Acceptance coverage"
+            echo; echo "**Not complete.** This run covers the independently executable tiers only."
+            if [ -f evidence/evidence-runtime/COVERAGE-SCOPE.md ]; then
+              tail -n +2 evidence/evidence-runtime/COVERAGE-SCOPE.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done

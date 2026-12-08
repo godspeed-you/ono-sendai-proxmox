@@ -8,9 +8,10 @@ all-features = false
 version = 2
 yanked = "deny"
 # unsafe-libyaml is unmaintained (not a vulnerability); it reaches this package only through the
-# pinned core crate ono-value (serde_yaml). Not changeable here; re-evaluated at the release baseline
-# (ADR-0017). Tracked in DEPENDENCIES.
-ignore = [{ id = "RUSTSEC-2024-0449", reason = "transitive via pinned Ono core v0.8.0 (ono-value); unmaintained, no known vulnerability" }]
+# pinned core crates ono-value and ono-kuang-protocol (serde_yaml_ng 0.10.0, the latest release). Not
+# changeable here; re-evaluated at the release baseline v0.9.1 (ADR-0023): still present. Tracked in
+# DEPENDENCIES C-16, draft docs/core-requests/D-C16-unmaintained-yaml.md.
+ignore = [{ id = "RUSTSEC-2024-0449", reason = "transitive via pinned Ono core v0.9.1 (ono-value, ono-kuang-protocol via serde_yaml_ng); unmaintained, no known vulnerability" }]
 
 [licenses]
 version = 2
