@@ -13,11 +13,11 @@ repository = "https://github.com/godspeed-you/ono-sendai-proxmox"
 publish = false
 
 [workspace.dependencies]
-# Core pinned by immutable commit: development baseline Ono v0.8.0 (ADR-0013, ADR-0017).
-ono-kuang-sdk = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
-ono-kuang-protocol = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
-ono-value = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
-ono-core = { git = "https://github.com/godspeed-you/ono-sendai", rev = "f31bd7a95e224b3670977c7b2374c21736ff68e9" }
+# Core pinned by immutable commit: release-baseline candidate Ono v0.9.1 (ADR-0017, ADR-0023; tentative until the tag exists).
+ono-kuang-sdk = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-kuang-protocol = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-value = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-core = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.157"
 toml = "1"

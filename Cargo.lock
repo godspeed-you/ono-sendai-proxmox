@@ -561,7 +561,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -615,7 +615,7 @@ checksum = "7faf4684e58845f735514afb09ff7404ab7c26faf9f4d84dbc783a691256ee07"
 dependencies = [
  "io-lifetimes 2.0.4",
  "rustix",
- "windows-sys 0.101.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -901,7 +901,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "174362052ac8354d7e0c8be593872c476f204f83e6c4987d9ba760a3d801de26"
 dependencies = [
  "io-lifetimes 3.0.2",
- "windows-sys 0.101.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -950,7 +950,7 @@ dependencies = [
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
- "windows-link 0.2.1",
+ "windows-link",
 ]
 
 [[package]]
@@ -1107,8 +1107,8 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "ono-adapter"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "jiff",
  "ono-core",
@@ -1121,8 +1121,8 @@ dependencies = [
 
 [[package]]
 name = "ono-change-core"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "jiff",
  "ono-core",
@@ -1132,16 +1132,16 @@ dependencies = [
 
 [[package]]
 name = "ono-core"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "nix",
 ]
 
 [[package]]
 name = "ono-graph"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "async-trait",
  "jiff",
@@ -1155,8 +1155,8 @@ dependencies = [
 
 [[package]]
 name = "ono-kuang-protocol"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "ed25519-dalek",
  "globset",
@@ -1171,8 +1171,8 @@ dependencies = [
 
 [[package]]
 name = "ono-kuang-sdk"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "ono-kuang-protocol",
  "ono-kuang-supervisor",
@@ -1184,8 +1184,8 @@ dependencies = [
 
 [[package]]
 name = "ono-kuang-supervisor"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "async-trait",
  "globset",
@@ -1212,8 +1212,8 @@ dependencies = [
 
 [[package]]
 name = "ono-model-broker"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "async-trait",
  "jiff",
@@ -1227,8 +1227,8 @@ dependencies = [
 
 [[package]]
 name = "ono-pipeline"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "ono-core",
  "ono-value",
@@ -1237,8 +1237,8 @@ dependencies = [
 
 [[package]]
 name = "ono-provider-api"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "async-trait",
  "jiff",
@@ -1283,8 +1283,8 @@ dependencies = [
 
 [[package]]
 name = "ono-render"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "jiff",
  "ono-core",
@@ -1296,8 +1296,8 @@ dependencies = [
 
 [[package]]
 name = "ono-spatial-core"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "jiff",
  "ono-core",
@@ -1310,8 +1310,8 @@ dependencies = [
 
 [[package]]
 name = "ono-temporal-core"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "jiff",
  "ono-core",
@@ -1322,8 +1322,8 @@ dependencies = [
 
 [[package]]
 name = "ono-value"
-version = "0.8.0"
-source = "git+https://github.com/godspeed-you/ono-sendai?rev=f31bd7a95e224b3670977c7b2374c21736ff68e9#f31bd7a95e224b3670977c7b2374c21736ff68e9"
+version = "0.9.1"
+source = "git+https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#160376064d16073845bc694bbb4cd8dcd3d3b43e"
 dependencies = [
  "bytes",
  "csv",
@@ -1584,7 +1584,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2385,7 +2385,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2393,12 +2393,6 @@ name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
-
-[[package]]
-name = "windows-link"
-version = "0.101.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
 
 [[package]]
 name = "windows-sys"
@@ -2415,16 +2409,7 @@ version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "windows-sys"
-version = "0.101.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
-dependencies = [
- "windows-link 0.101.0",
+ "windows-link",
 ]
 
 [[package]]
@@ -2504,7 +2489,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "18e241e21bf0690cf99541caedf959c02c24f36f0bafec8f142ed4e6505ba774"
 dependencies = [
  "bitflags",
- "windows-sys 0.101.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
