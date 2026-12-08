@@ -9,7 +9,7 @@ package:
   publisher: io.github.godspeed-you
   license: Apache-2.0
 compatibility:
-  # Development baseline: core v0.8.0 (kuang-host/11.3). Re-pinned at the release baseline (ADR-0017).
+  # Release baseline: core v0.9.1 (kuang-host/11.3), ADR-0023. Host API 11.3 cannot exclude older hosts; minimum ono 0.9.1 is documented.
   kuang_api: ">=11.3 <12"
   ono_language: ">=0.2"
   platforms: [linux-amd64]

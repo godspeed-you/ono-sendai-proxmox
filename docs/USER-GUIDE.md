@@ -102,7 +102,7 @@ Every record carries `instance`, `native_kind`, `locator`, `backend`, `source_ro
 - Enforced by Ono's broker: which host/port the package may connect to and which files it may read. **Enforced only by the package's own code:** GET-only, the route allowlist, TLS verification. Ono cannot see HTTP methods.
 - The token is read into the package's memory for each request; Ono v0.8.0 has no credential mediation. Protect the token file (0600) and keep the token audit-only.
 - Proxmox names, notes and tags are treated as data and passed through unchanged.
-- Ono v0.8.0 has open security findings about network grant scopes that are being handled confidentially by the core project; until a fixed core is released, grant exactly one host and port as described above. v0.1.0 will not be published on a core with unresolved release-blocking findings.
+- Use **Ono 0.9.1 or later** (within 0.9.x). Ono v0.8.0 and v0.9.0 have security findings about network grant scopes that v0.9.1 fixes; the package cannot detect the shell version itself, so the minimum is your responsibility. On any version, grant exactly one host and port as described above.
 
 ## 7. Verifying a release (when published)
 

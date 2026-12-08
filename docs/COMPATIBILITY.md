@@ -8,10 +8,10 @@ Pins decided in [ADR-0013](adr/0013-compatibility-pins.md); facts verified on 20
 |---|---|---|
 | Core repository | https://github.com/godspeed-you/ono-sendai (MIT) | — |
 | Core pin | **v0.8.0** = `f31bd7a95e224b3670977c7b2374c21736ff68e9`, newest published stable release (GitHub "Latest", 2026-12-06) | **Development baseline** (ADR-0013, ADR-0017); release binary executed in the spikes |
-| Release baseline | A stable core release that resolves the release-blocking findings (DEPENDENCIES §0 "Release"); v0.9.0 is being finalized, a hardening release (tentatively v0.9.1) is planned | **Not yet chosen** (ADR-0017); every gate re-runs on it |
+| Release baseline | **v0.9.1**, SDK pinned to `160376064d16073845bc694bbb4cd8dcd3d3b43e` (candidate commit; moves to the tag commit if it differs) | **Proposed** (ADR-0023); tentative until the v0.9.1 release; candidate gate PASS 2026-12-08; release gate pending |
 | 0.9 line | Tag `v0.9.0` exists on `bd50cfd7` (no GitHub release object when checked, 2026-12-07); KUANG/11 supervisor, policy, CLI host services and capability/permission/protocol contracts byte-identical to v0.8.0 | Not adopted; not assumed to add capabilities (ADR-0017) |
 | Development-baseline runtime tested | ono 0.8.0 release binary, sha256 `ba7b0e73…7e75`; implementation `787d492`; component sha256 `85547576…3c04` | Gate run 2026-12-07 (`docs/evidence/v0.1.0/`) |
-| SDK / protocol / value crates | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value` by git `rev` = core pin; not on crates.io | Built for `wasm32-wasip2` (W-05) |
+| SDK / protocol / value crates | `ono-kuang-sdk`, `ono-kuang-protocol`, `ono-value`, `ono-core` by git `rev` = release-baseline pin (`16037606`); not on crates.io | Built for `wasm32-wasip2` (W-05) |
 | Host API | `kuang-host/11.3`; proposed manifest range `kuang_api: ">=11.3 <12"` | Verified in source; range to freeze at Phase A |
 | Manifest format | `kuang-package/2` (`/1` also read) | Verified |
 | Runtime kind / tiers | `wasm-component` (T2) / execution tier `wasm` (ADR-0009) | Executed (A01) |
@@ -23,7 +23,7 @@ Pins decided in [ADR-0013](adr/0013-compatibility-pins.md); facts verified on 20
 | Reference plugin | `ono-sendai-kubernetes` `ac4ef7ed` (v0.2.3 + README commits; Apache-2.0), built against core `e2f20eea` (pre-v0.5.0) | Integration example only |
 | This repository | Apache License 2.0 (ADR-0005) | — |
 
-Declared Ono range: `ono >= 0.8.0, < 0.9.0` until a newer release passes the gates. A host outside `kuang_api` refuses to load the package (`package.incompatible`).
+Declared Ono range: `ono >= 0.9.1, < 0.10.0` (ADR-0023), effective once the gate passes on the released v0.9.1 binary; until then the tested range is `ono 0.8.0` (development) and the v0.9.1 candidate. The manifest cannot enforce the minimum: v0.9.1 serves host API 11.3 like v0.8.0, so older hosts load the package (documented in the user guide and release notes). A host outside `kuang_api` refuses to load the package (`package.incompatible`).
 
 ## Proxmox VE
 

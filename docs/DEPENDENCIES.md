@@ -21,7 +21,7 @@ Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing
 | C-04 | Credential mediation | Debt (ADR-0007 residual risk: token in component memory) | strict token file handling, canary tests |
 | C-05 | Brokered TLS / HTTP | Debt (ADR-0008, ADR-0019) | in-component TLS, mandatory verification |
 | C-06 | Host-enforced HTTP operation policy | Debt (ADR-0010) | GET-only and route allowlist in code; audit-only token |
-| C-07 | `network.connect` scope enforcement | **Release** (confidential triage, §4) | manifest never requests an install-time network grant; every grant names exact host and port; tests show broker refusals for other hosts/ports |
+| C-07 | `network.connect` scope enforcement | **Resolved in core v0.9.1** (release baseline, ADR-0023; tentative until the v0.9.1 release) — was Release (§4) | manifest never requests an install-time network grant; every grant names exact host and port; tests show broker refusals for other hosts/ports |
 | C-08 | Identity tier of contributed places (and name-based pin rebinding) | v0.1: avoided by design; v0.2: Spec + Dev blocker (§0.1) | identity-less schemas (ADR-0020) |
 | C-09 | Coverage/freshness metadata | Debt (ADR-0012) | typed fields |
 | C-10 | Native process isolation | Not applicable to v0.1.0 (no child processes; component is T2) | — |
@@ -131,6 +131,7 @@ Each entry: existing contract → actual limitation → affected requirements �
 - **Affected.** F03, F04, F12; the T2 network boundary of this package.
 - **Safe temporary behaviour (plugin side; not a core boundary).** The package never relies on an install-time network grant: `network.connect` is requested with phase `jit`/`explicit`, and every grant names an exact host and port (F04). Tests demonstrate broker refusals for other hosts and ports.
 - **Classification.** Public release blocker until a stable core release resolves the finding (ADR-0017).
+- **Resolution (2026-12-08).** Core v0.9.1 resolves the findings (core ADR-1483–ADR-1486; advisories published with the release). The plugin gate passes on the v0.9.1 candidate; release baseline v0.9.1 (ADR-0023). Residual: the manifest cannot exclude older, affected hosts (host API unchanged at 11.3); the minimum `ono 0.9.1` is documented, not enforced.
 
 ### C-08 Per-object identity assurance and contributed identity tier
 
@@ -210,6 +211,8 @@ Each draft's body is the corresponding §2 entry (contract, observed limitation 
 ## 4. Confidential security triage
 
 The scope-enforcement findings behind C-07 (and one related source observation) are handled confidentially. A triage dossier with evidence, reproduction instructions, affected versions and suggested remediation was prepared for the owner **outside this repository** and has not been published or filed. The core repository has GitHub private vulnerability reporting enabled; filing and disclosure are the owner's decisions. The findings are present in the core v0.9.0 candidate as well as v0.8.0; the owner was advised to triage them before tagging v0.9.0. Public documents in this repository add no further detail.
+
+Update 2026-12-08: core v0.9.1 resolves the findings; its security advisories are published with the release. This repository publishes no reproduction material.
 
 ### C-15 Host-side connect timeout
 

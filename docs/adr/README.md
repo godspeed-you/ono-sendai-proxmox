@@ -24,5 +24,6 @@ ADRs 0001–0004 are proposed for maintainer adoption and amended by later ADRs 
 - [0020: v0.1.0 declares no host place identity](0020-v010-no-host-place-identity.md) — Accepted
 - [0021: Instance configuration file and credential layout](0021-instance-configuration.md) — Accepted
 - [0022: Network permission model](0022-network-permission-model.md) — Accepted
+- [0023: Release baseline core v0.9.1](0023-release-baseline-core-v091.md) — Proposed (tentative until the core v0.9.1 release)
 
 Template: title, date, status, context, decision, alternatives, consequences, verification, related requirement IDs, supersedes/superseded by.
