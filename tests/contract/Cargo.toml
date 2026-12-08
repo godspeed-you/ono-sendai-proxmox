@@ -1,0 +1,31 @@
+# KUANG/11 contract tier (TESTING tier 3): the built component under core's deterministic test
+# host (`ono-kuang-testhost`, spec §31.73) — the real supervisor and capability broker with a
+# test-authored policy and virtual time. A separate workspace so the product's lockfile, licence
+# and advisory checks are not widened by the test host's runtime. Not part of any package.
+[workspace]
+
+[package]
+name = "ono-proxmox-contract"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+# Core pinned by immutable commit: release baseline Ono v0.9.1 (ADR-0023), same rev as the product.
+ono-kuang-testhost = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-kuang-supervisor = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-kuang-protocol = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-value = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+ono-core = { git = "https://github.com/godspeed-you/ono-sendai", rev = "160376064d16073845bc694bbb4cd8dcd3d3b43e" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "process"] }
+async-trait = "0.1"
+serde_json = "1"
+bytes = "1"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"

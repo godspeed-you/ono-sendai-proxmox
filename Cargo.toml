@@ -2,7 +2,7 @@
 resolver = "2"
 members = ["crates/ono-provider-proxmox", "crates/ono-proxmox-https", "crates/ono-proxmox-plugin"]
 # `spikes/` is a separate, disposable workspace and never a dependency of these crates.
-exclude = ["spikes"]
+exclude = ["spikes", "tests/contract"]
 
 [workspace.package]
 version = "0.1.0"
