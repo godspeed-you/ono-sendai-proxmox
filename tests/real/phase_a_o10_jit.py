@@ -42,7 +42,9 @@ try:
     if mode == "probe":
         print(session(lab, [("get pve-vm --instance lab8 | count\r", 5.0)])[-2500:])
     else:
-        answer = sys.argv[3]
+        # v0.8.0 reads the consent answer as a key, v0.9.1 as a line: send the line end too
+        # (on v0.8.0 the extra CR is an empty command line).
+        answer = sys.argv[3] + "\r"
         transcript = session(lab, [("get pve-vm --instance lab8 | count\r", 4.0), (answer, 4.0), ("get pve-vm --instance lab9 | count\r", 4.0), (answer, 4.0)])
         print(transcript[-4000:])
         print("=== grants after the interactive session")
