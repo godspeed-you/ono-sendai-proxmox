@@ -2,16 +2,16 @@
 
 Upstream capabilities this provider needs from Ono-Sendai core, verified against the development baseline **core `v0.8.0` = `f31bd7a95e224b3670977c7b2374c21736ff68e9`** and re-checked on the release baseline **core `v0.9.1` = `160376064d16073845bc694bbb4cd8dcd3d3b43e`** (ADR-0023, 2026-12-08), plugin guidelines 0.2.0 at `b4e0f2f9769ee3a38201caa35243203f052c35ae`. Evidence: [feasibility evidence](evidence/feasibility/2026-12-07/README.md), [architecture and feasibility review](reviews/2026-12-07-architecture-feasibility.md). Required by PSG-004 and PSG-047.
 
-This repository does not modify core and has filed no upstream issue. The drafts in §3 are for the maintainer to file, after the deduplication recorded there.
+This repository does not modify core and has filed no upstream issue. The drafts in §3 are for the maintainer to file, after the deduplication recorded there; the drafts written against v0.9.1 are full documents in [core-requests/](core-requests/README.md).
 
 Classification per backend:
 - **BLOCKING** — the backend cannot meet its mandatory requirements without the capability.
 - **DEGRADED** — a documented safe temporary behaviour exists; the limitation is visible to operators and in COVERAGE.
 - **N/A** — the backend does not need it.
 
-## 0. Classification for the accepted scope (D-11: https-api only, T2) — 2026-12-07
+## 0. Classification for the accepted scope (D-11: https-api only, T2) — 2026-12-07, updated 2026-12-08 against v0.9.1
 
-Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing the v0.1.0 specification; **Integ** = blocks controlled integration testing on the development baseline (core v0.8.0); **Release** = blocks public release (requires a stable core release that resolves it, ADR-0017); **Debt** = non-blocking architectural debt with an accepted, documented residual risk (a residual risk is not a control); **Deferred** = needed only by a deferred backend.
+Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing the v0.1.0 specification; **Integ** = blocks controlled integration testing (since ADR-0023: on the release baseline core v0.9.1); **Release** = blocks public release (requires a stable core release that resolves it, ADR-0017); **Debt** = non-blocking architectural debt with an accepted, documented residual risk (a residual risk is not a control); **Deferred** = needed only by a deferred backend.
 
 | ID | Capability | v0.1.0 (https-api) | Plugin-side measure (never equivalent to a core boundary) |
 |---|---|---|---|
@@ -25,14 +25,18 @@ Categories: **Dev** = blocks starting implementation; **Spec** = blocks freezing
 | C-08 | Identity tier of contributed places (and name-based pin rebinding) | v0.1: avoided by design; v0.2: Spec + Dev blocker (§0.1) | identity-less schemas (ADR-0020) |
 | C-09 | Coverage/freshness metadata | Debt (ADR-0012) | typed fields |
 | C-10 | Native process isolation | Not applicable to v0.1.0 (no child processes; component is T2) | — |
-| C-11 | Shared plugin conformance suite | Debt | repository-local gates |
-| C-12 | Grant expression and replacement | **Integ — confirmed 2026-12-07 (O-10 negative):** a second explicit grant, a multi-value `set permission` and a second interactive "always" consent each replace the previous `network.connect` grant; two endpoints cannot be granted at once on v0.8.0. Blocks the real/live multi-instance witness of F-G02; sequential re-granting works. **Unchanged on v0.9.1** (O-10 re-run 2026-12-08) | user guide documents sequential granting |
+| C-11 | Shared plugin conformance suite | Debt — partly mitigated 2026-12-08: the core test host (`ono-kuang-testhost` at the v0.9.1 tag) now drives this package's real component as a repository-local contract tier (`tests/contract/`) | repository-local gates incl. the contract tier |
+| C-12 | Several independent exact grants of one capability (grant replacement) | **Integ + Release (owner decision D-13, 2026-12-08)** — confirmed 2026-12-07 (O-10 negative) and **unchanged on v0.9.1** (re-run 2026-12-08): a second explicit grant, a multi-value scope and a second interactive "always" answer each replace the previous `network.connect` grant; two endpoints cannot hold exact grants at once. Root cause and draft: [D-C12](core-requests/D-C12-independent-grants.md). Blocks the real/live multi-instance witness of F-G02. Sequential re-authorization is a documented limitation, **not** a replacement | user guide documents sequential re-authorization as a limitation |
 | C-13 | `network.close` after completion quarantines | Debt | never close a completed connection (F10) |
 | C-14 | Risk floor of read-only commands | **Resolved by design, verified**: reads are target providers; `help get pve-vm` shows `risk read (declared by the contributing package)` | — |
-| C-15 | Host-side connect timeout of `network.connect` | **Spec conflict (owner decision D-12):** the call blocks in the host for up to 10 s (core `kuang_services.rs`); the plugin cannot enforce the frozen F10 "TCP connect ≤ 5 s". F-G08 FAIL. **Unchanged in v0.9.1** | none possible without a core deadline parameter |
-| C-16 | `unsafe-libyaml` unmaintained (RUSTSEC-2024-0449) via core `ono-value` | Debt (not a vulnerability); `deny.toml` exception with reason; re-evaluated at the release baseline v0.9.1: still present (via `serde_yaml_ng`), exception kept | — |
+| C-15 | Enforceable caller deadline of `network.connect` | **Release (owner decision D-12, 2026-12-08: F10 "TCP connect ≤ 5 s" is kept; F10 and F-G08 are not relaxed).** v0.9.1 worst case: resolution ≤ 10 s plus ≤ 10 s per address tried (core ADR-1485:91), longer than v0.8.0's 10 s. F-G08 FAIL. Draft: [D-C15](core-requests/D-C15-connect-deadline.md) | none possible without a core deadline parameter |
+| C-16 | `unsafe-libyaml` unmaintained (RUSTSEC-2024-0449) via core `ono-value` / `ono-kuang-protocol` | Debt (not a vulnerability); `deny.toml` and gate waiver with reason; at v0.9.1 still present via `serde_yaml_ng 0.10.0` (latest) and compiled into the component. Draft: [D-C16](core-requests/D-C16-unmaintained-yaml.md) | waiver scoped to this one advisory ID |
+| C-17 | Enforceable minimum core release | **Release (new 2026-12-08).** KUANG/11 offers no supported mechanism: `compatibility` has no release dimension and is closed; `HOST_API` is 11.3 on v0.7.0–v0.9.1; the init contract carries no host release. Probe: v0.8.0 and v0.9.0 install and run the package, and a downgrade after install keeps answering. A documented minimum is not enforcement; the package is not safe for public distribution while affected older cores would run it. Draft: [D-C17](core-requests/D-C17-minimum-core-version.md) | `kuang_api ">=11.3 <12"` (excludes nothing affected); minimum v0.9.1 documented; no plugin-side detection (it would rely on undocumented behaviour) |
+| C-18 | Recovery after a stateless component trap | Debt (new 2026-12-08). After `runtime.trap` (e.g. memory ceiling) the session survives and other commands work, but the package refuses further reads until `load plugin` or a new session; `get plugin` still shows `enabled`, `restart_count: 0` (real R15, contract c08). Draft: [D-C18](core-requests/D-C18-trap-recovery.md) | user guide names the recovery |
 
 No entry is a development blocker for v0.1.0. Spec blockers are listed in §0.1 and the final readiness review.
+
+State against v0.9.1 (2026-12-08): **integration blocker** C-12; **public-release blockers** C-12, C-15, C-17; C-07 resolved; C-08 unchanged (v0.2.0 only).
 
 ### 0.1 C-08 classification
 
@@ -142,6 +146,7 @@ Each entry: existing contract → actual limitation → affected requirements �
 - **Safe temporary behaviour.** v0.1: identity-less schemas, so no places and no host identity claim (ADR-0020); identity assurance exposed as typed fields (`identity_doc` has no runtime effect). v0.2: S04 gate stays BLOCKED until the host can represent observation-tier places or a verified incarnation signal exists for every family (ADR-0011).
 - **Proposed capability.** A contributed target may declare `identity_tier: observation` (weakening is always allowed per §10.1), and the host then refuses to re-enter an old place reference without re-selection.
 - **Upstream acceptance.** A contributed place of an `observation`-tier kind is not re-resolved by identity after the session that observed it; `enter` on a stale reference answers a stale/tombstone refusal; test with delete/recreate of the same identity fields.
+- **Re-assessment against v0.9.1 (2026-12-08).** Unchanged: `git diff v0.8.0 v0.9.1` over the spatial contracts and the place/pin code is empty; contributed `identity_tier` is still always `lifetime` (core ADR-0584 §3) and pins still rebind by display name (`crates/ono-cli/src/pins.rs`). No issue covers it (related: #129, closed). v0.1.0 stays unaffected by design; v0.2.0 stays Spec + Dev blocked; v0.2.0 was not started. Draft D-C08 stands.
 
 ### C-09 Coverage and freshness metadata
 
@@ -165,14 +170,16 @@ Each entry: existing contract → actual limitation → affected requirements �
 
 - **Contract.** Guidelines §10: "A central conformance suite is recommended as a subsequent Core/SDK work item". `ono-kuang-testhost` exists; guidelines F9 asks whether it counts as a mock.
 - **Limitation.** Each plugin repository must produce equivalent evidence itself.
-- **Safe temporary behaviour.** Repository-local gates (TESTING tiers 1–5).
+- **Safe temporary behaviour.** Repository-local gates (TESTING tiers 1–5). Since 2026-12-08 the contract tier (`tests/contract/`) loads the packaged component in the core test host at the v0.9.1 tag (real supervisor, broker and limits; virtual clock) and checks handshake, grants, consent, audit, limits and cancellation.
 - **Upstream acceptance.** A versioned conformance runner that executes PSG/PVD checks against a packaged plugin and a real host, with a machine-readable report.
 
-### C-12 Grant expression and replacement
+### C-12 Several independent exact grants of one capability
 
-- **Limitation (observed).** A second `grant capability <cap>` for the same package replaced the first (A00b notes); repeating `--scope key=value` kept only the last value; `--scope` takes a record but a record literal was refused as text. Manifest-derived grants can carry several values.
-- **Safe temporary behaviour.** Manifests declare the complete scope; documentation shows one grant per capability.
-- **Upstream acceptance.** The CLI can grant several values of one scope key in one command, and the replacement rule is documented.
+- **Contract, evidence, root cause, proposal, measurable acceptance.** [D-C12](core-requests/D-C12-independent-grants.md).
+- **Limitation (v0.8.0 and v0.9.1).** Each new grant or JIT answer for `network.connect` replaces the package's previous one (core `kuang_permissions.rs:960-969`; one stored decision per capability, `kuang_host.rs:252-255`); repeated or comma-separated scope values grant a cross product of hosts and ports, not pairs. Core ADR-1483:92-94 records the replacement as intended.
+- **Affected.** F-G02 multi-instance witness (real and live), unattended reads of several instances, F08 (exact grants).
+- **Class.** Integration and public-release blocker (D-13). Sequential re-authorization (one instance granted at a time) is a documented limitation, not a replacement for the requirement.
+- **Safe temporary behaviour.** One exact grant at a time; never a cross-product or unscoped grant.
 
 ### C-13 `network.close` after host completion
 
@@ -202,11 +209,17 @@ Searched on 2026-12-07: all 345 core issues (open and closed) by title for secre
 | D-C08 | A contributed place kind cannot declare the `observation` identity tier | C-08 | spatial, kuang |
 | D-C09 | Coverage and freshness metadata for contributed objects | C-09 | provider, kuang |
 | D-C11 | Shared KUANG/11 plugin conformance runner | C-11 | kuang, plugins |
-| D-C12 | `grant capability`: several values for one scope key, and replacement semantics | C-12 | kuang, ux |
+| D-C12 | Several independent, exactly scoped grants of one capability for one package ([full draft](core-requests/D-C12-independent-grants.md), supersedes the 2026-12-07 title) | C-12 | kuang, permissions |
 | D-C13 | `network.close` on a completed connection quarantines the instance | C-13 | kuang, network |
 | D-C14 | Read-only provider commands must declare `risk: mutate` because of their transport capability | C-14 | kuang, permissions |
+| D-C15 | `network.connect` takes a caller deadline, held to the call deadline ([full draft](core-requests/D-C15-connect-deadline.md)) | C-15 | kuang, network |
+| D-C16 | Remove the unmaintained `unsafe-libyaml` from the crates plugins link ([full draft](core-requests/D-C16-unmaintained-yaml.md)) | C-16 | dependencies |
+| D-C17 | A package can refuse hosts below a stated core release ([full draft](core-requests/D-C17-minimum-core-version.md)) | C-17 | kuang, packaging, security |
+| D-C18 | Recovery and visibility after a stateless component traps ([full draft](core-requests/D-C18-trap-recovery.md)) | C-18 | kuang, lifecycle |
 
-Each draft's body is the corresponding §2 entry (contract, observed limitation with the evidence case ID, consequence, proposed capability, acceptance criteria), plus the reproduction script `spikes/transport-feasibility/scripts/spike-a-local-pvesh.sh` or `spike-b-https.sh` and the case ID.
+Second search on 2026-12-08 against v0.9.1: all 345 core issues and 1 pull request, titles, bodies and comments, plus core ADR titles, for network.connect, grant, replace, scope, timeout, deadline, connect, unsafe-libyaml, serde_yaml, RUSTSEC, unmaintained, kuang_api, minimum version, older host, identity_tier, observation, rebind, restart, trap. No issue covers C-08, C-12, C-15, C-16, C-17 or C-18. Related only: #128, #323 (C-12); #327 / ADR-1412 (C-15, the deadline precedent); #172 / ADR-1040, #101 (C-16); #129 (C-08). The drafts D-C12 and D-C15–D-C18 are complete documents in [core-requests/](core-requests/README.md); none was filed.
+
+Each older draft's body is the corresponding §2 entry (contract, observed limitation with the evidence case ID, consequence, proposed capability, acceptance criteria), plus the reproduction script `spikes/transport-feasibility/scripts/spike-a-local-pvesh.sh` or `spike-b-https.sh` and the case ID.
 
 ## 4. Confidential security triage
 
@@ -214,12 +227,32 @@ The scope-enforcement findings behind C-07 (and one related source observation) 
 
 Update 2026-12-08: core v0.9.1 resolves the findings; its security advisories (GHSA-2hpr-3qh9-p844, GHSA-vcxr-mq7q-27rv, GHSA-gfcf-v53h-4gf3) were published with the release. This repository publishes no reproduction material.
 
-### C-15 Host-side connect timeout
+## 5. Entries recorded at the v0.9.1 release baseline (2026-12-08)
 
-- **Contract.** `network.connect` (`protocol.v1.yaml`) has no deadline parameter.
-- **Limitation (source).** The CLI host wraps `TcpStream::connect` in a fixed 10 s timeout (`kuang_services.rs`); the host call blocks the component until it returns.
-- **Affected.** v0.1 F10 ("TCP connect ≤ 5 s, enforced by plugin deadline"), F-G08.
-- **Consequence.** Against a black-holed endpoint a read takes up to 10 s before `provider.unavailable [unreachable]`; the invocation deadline (30 s) still bounds the whole call.
-- **Options for the owner (D-12).** Amend F10 to the host's connect timeout for the v0.8.0 line, or keep F10 and treat C-15 as a release blocker until core offers a connect deadline.
-- **Upstream acceptance.** `network.connect` accepts a deadline (or uses the invocation's remaining deadline) and answers within it.
+### C-15 Enforceable caller deadline of `network.connect`
 
+- **Contract, evidence, proposal, measurable acceptance.** [D-C15](core-requests/D-C15-connect-deadline.md).
+- **Limitation (source, v0.9.1).** `network.connect` takes no deadline; the host resolves with a fixed 10 s timeout (`host.rs:134-142`) and connects with a fixed 10 s per address (`kuang_services.rs:1002-1010`), serially; the component is blocked meanwhile.
+- **Affected.** F10 ("TCP connect ≤ 5 s"), F-G08.
+- **Consequence.** Against a black-holed or slow-resolving endpoint a read can exceed the 5 s budget; only the 30 s invocation deadline bounds it.
+- **Owner decision D-12 (2026-12-08).** Keep the 5 s budget; C-15 is a public-release blocker; F10 and F-G08 are not relaxed.
+
+### C-16 Unmaintained YAML parser in the SDK
+
+See [D-C16](core-requests/D-C16-unmaintained-yaml.md). Debt; waiver limited to RUSTSEC-2024-0449.
+
+### C-17 Enforceable minimum core release
+
+- **Question.** Can a KUANG/11 package refuse a core release below v0.9.1 (which fixed C-07), independently of the host API version?
+- **Answer (2026-12-08): no supported mechanism.** Contract and source at v0.9.1, and a probe against the verified v0.8.0, v0.9.0 and v0.9.1 releases (`tests/real/probe_min_version.py`, evidence `evidence/v0.1.0/min-version/`):
+  - *Install time:* `Manifest::check_host` compares `kuang_api` and `platforms` only; there is no release dimension. `ono_language` is parsed but not compared (diverges from `lifecycle.v1.yaml:390`).
+  - *Runtime load/invocation:* the init contract carries the host API version, not the release; there is no documented call returning the host release. Inferring it from behaviour would rely on undocumented behaviour (excluded).
+  - *Host API:* 11.3 on v0.7.0 through v0.9.1, so `kuang_api` cannot separate affected from fixed releases; `>=11.4` would refuse every host including v0.9.1.
+  - *Unknown fields:* the `compatibility` section is closed (`deny_unknown_fields`) on all three releases, so an unknown field is refused, not ignored — fail-closed, but it also refuses v0.9.1, so it is not a usable mechanism; inventing a field is excluded.
+  - *Downgrade:* after installing and granting on v0.9.1, the v0.8.0 and v0.9.0 binaries keep loading the package and answering with the stored grants.
+- **Class.** Public-release blocker. The documented minimum (v0.9.1) is not enforcement and does not make the package safe on affected older cores.
+- **Proposal and acceptance.** [D-C17](core-requests/D-C17-minimum-core-version.md).
+
+### C-18 Recovery after a stateless component trap
+
+See [D-C18](core-requests/D-C18-trap-recovery.md). Debt.
