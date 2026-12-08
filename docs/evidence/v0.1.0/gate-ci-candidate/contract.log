@@ -1,0 +1,221 @@
+$ bash -c cd tests/contract && KUANG_COMPILE='~/.cache/ono-proxmox/ono-0.9.1/usr/bin/kuang-compile' cargo test --locked -- --test-threads=2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling syn v3.0.10
+   Compiling memchr v2.8.4
+   Compiling equivalent v1.0.3
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.19
+   Compiling indexmap v2.14.2
+   Compiling bitflags v2.13.2
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling typenum v1.20.1
+   Compiling serde_derive v1.0.229
+   Compiling syn v2.0.119
+   Compiling ryu v1.0.23
+   Compiling synstructure v0.14.0
+   Compiling unsafe-libyaml v0.2.11
+   Compiling semver v1.0.28
+   Compiling zerofrom-derive v0.1.8
+   Compiling cfg_aliases v0.2.2
+   Compiling nix v0.31.4
+   Compiling serde_yaml_ng v0.10.0
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling libm v0.2.16
+   Compiling stable_deref_trait v1.2.1
+   Compiling bytes v1.12.2
+   Compiling yoke v0.8.4
+   Compiling aho-corasick v1.1.5
+   Compiling version_check v0.9.5
+   Compiling regex-syntax v0.8.12
+   Compiling log v0.4.35
+   Compiling wasmtime-internal-core v48.0.11
+   Compiling generic-array v0.14.7
+   Compiling regex-automata v0.4.19
+   Compiling zerovec-derive v0.11.7
+   Compiling pin-project-lite v0.2.19
+   Compiling jiff-core v0.1.8
+   Compiling zerovec v0.11.9
+   Compiling jiff v0.2.46
+   Compiling ono-core v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling ono-value v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling displaydoc v0.2.7
+   Compiling csv-core v0.1.13
+   Compiling thiserror v2.0.21
+   Compiling rustix v1.1.6
+   Compiling csv v1.4.0
+   Compiling regex v1.13.2
+   Compiling smallvec v1.16.6
+   Compiling hybrid-array v0.4.15
+   Compiling thiserror-impl v2.0.21
+   Compiling anyhow v1.0.105
+   Compiling linux-raw-sys v0.12.1
+   Compiling cpufeatures v0.3.1
+   Compiling wasmparser v0.254.2
+   Compiling cranelift-bitset v0.135.11
+   Compiling errno v0.3.15
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling tinystr v0.8.5
+   Compiling wasmtime-internal-versioned-export-macros v48.0.11
+   Compiling tokio-macros v2.7.2
+   Compiling async-trait v0.1.92
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling const-oid v0.10.3
+   Compiling once_cell v1.21.4
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling rustversion v1.0.23
+   Compiling utf_types v1.0.0
+   Compiling leb128fmt v0.1.0
+   Compiling object v0.39.1
+   Compiling target-lexicon v0.13.6
+   Compiling wasm-encoder v0.254.2
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling digest v0.11.3
+   Compiling tokio v1.54.1
+   Compiling digest v0.10.7
+   Compiling cranelift-entity v0.135.11
+   Compiling cobs v0.3.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling id-arena v2.3.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling wasmtime-internal-component-util v48.0.11
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling wit-parser v0.254.2
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling cranelift-bforest v0.135.11
+   Compiling postcard v1.2.0
+   Compiling wasm-metadata v0.254.2
+   Compiling gimli v0.33.0
+   Compiling winnow v1.0.5
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling wasmtime-environ v48.0.11
+   Compiling encoding_rs v0.8.44
+   Compiling wit-component v0.254.2
+   Compiling sha2 v0.11.3
+   Compiling wasmtime-internal-fiber v48.0.11
+   Compiling rustc_version v0.4.1
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling getrandom v0.4.4
+   Compiling wasmtime-internal-component-macro v48.0.11
+   Compiling futures-core v0.3.34
+   Compiling heck v0.5.0
+   Compiling io-lifetimes v3.0.2
+   Compiling rand_core v0.10.1
+   Compiling futures-sink v0.3.34
+   Compiling io-lifetimes v2.0.4
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling wasmtime-internal-unwinder v48.0.11
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling wasmtime-internal-wit-bindgen v48.0.11
+   Compiling curve25519-dalek v5.1.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling ono-pipeline v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling wasmtime v48.0.11
+   Compiling pulley-macros v48.0.11
+   Compiling simdutf8 v0.1.5
+   Compiling unicode-width v0.2.3
+   Compiling scopeguard v1.2.0
+   Compiling core_detect v1.0.0
+   Compiling multiversion_no_op v1.0.0
+   Compiling io-extras v0.19.1
+   Compiling futures-task v0.3.34
+   Compiling unicode-segmentation v1.13.3
+   Compiling futures-util v0.3.34
+   Compiling ono-render v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling pulley-interpreter v48.0.11
+   Compiling ono-provider-api v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling idna_adapter v1.2.2
+   Compiling futures-channel v0.3.34
+   Compiling tracing-core v0.1.36
+   Compiling memfd v0.6.6
+   Compiling wasmtime-internal-jit-icache-coherence v48.0.11
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+   Compiling percent-encoding v2.3.2
+   Compiling zeroize v1.9.2
+   Compiling subtle v2.6.1
+   Compiling futures-io v0.3.34
+   Compiling cap-primitives v4.0.3
+   Compiling bumpalo v3.20.4
+   Compiling signature v3.0.0
+   Compiling ed25519 v3.0.0
+   Compiling futures v0.3.34
+   Compiling tracing v0.1.44
+   Compiling form_urlencoded v1.2.3
+   Compiling fs-set-times v0.20.4
+   Compiling idna v1.1.0
+   Compiling ono-graph v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling chacha20 v0.10.2
+   Compiling rustix-linux-procfs v0.1.1
+   Compiling ono-adapter v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling bstr v1.14.0
+   Compiling ipnet v2.12.3
+   Compiling maybe-owned v0.3.4
+   Compiling ambient-authority v0.0.2
+   Compiling globset v0.4.22
+   Compiling rand v0.10.4
+   Compiling url v2.5.9
+   Compiling ed25519-dalek v3.0.0
+   Compiling ono-kuang-protocol v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling wasmtime-wasi-io v48.0.11
+   Compiling ono-spatial-core v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling ono-temporal-core v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling wasmtime-wasi v48.0.11
+   Compiling ono-change-core v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling ono-model-broker v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling ono-proxmox-contract v0.1.0 (~/git/ono-sendai-proxmox/tests/contract)
+   Compiling ono-kuang-supervisor v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+   Compiling ono-kuang-testhost v0.9.1 (https://github.com/godspeed-you/ono-sendai?rev=160376064d16073845bc694bbb4cd8dcd3d3b43e#16037606)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 13s
+     Running unittests src/lib.rs (target/debug/deps/ono_proxmox_contract-ae0ca9af53fd1739)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (target/debug/deps/contract-01dbfb863ee18a0c)
+
+running 8 tests
+test c01_loads_under_the_wasm_tier_with_exactly_the_five_targets ... ok
+test c02_exact_grant_answers_typed_records_over_tls ... ok
+test c03_without_a_network_grant_nobody_asked_means_permission_required_and_no_connection ... ok
+test c05_jit_consent_mints_an_exact_grant_and_a_refusal_connects_nowhere ... ok
+test c04_a_grant_for_another_port_or_host_is_refused_by_the_broker ... ok
+test c06_file_reads_stay_inside_the_three_configuration_paths ... ok
+test c07_cancelling_a_stalled_read_ends_it_promptly ... ok
+test c08_a_component_over_its_memory_ceiling_is_stopped_and_the_host_survives ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+
+   Doc-tests ono_proxmox_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

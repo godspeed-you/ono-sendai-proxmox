@@ -1,0 +1,17 @@
+release: https://github.com/godspeed-you/ono-sendai/releases/download/v0.8.0
+identity: https://github.com/godspeed-you/ono-sendai/.github/workflows/release.yml@refs/tags/v0.8.0
+== cosign verify-blob SHA256SUMS
+Verified OK
+== cosign verify-blob build-provenance.json
+Verified OK
+== sha256sum --check --strict --ignore-missing SHA256SUMS
+ono_0.8.0_amd64.deb: OK
+== pinned digest
+ono_0.8.0_amd64.deb: OK
+== provenance names the package digest and the pinned commit
+package digest: present
+source_commit: f31bd7a95e224b3670977c7b2374c21736ff68e9
+== extracted
+ono 0.8.0
+ba7b0e73a22a7e4ac8cbd8fc67f515efec838790b153916b5d13aab937c17e75  ono
+ea438f01ee7f42d58420daacae1cad85cd1e1a44df0308b50e5f869bc09527e2  kuang-compile

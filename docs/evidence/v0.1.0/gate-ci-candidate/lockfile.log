@@ -1,0 +1,2 @@
+$ bash -c v=$(grep -A1 "name = \"serde_json\"" Cargo.lock | sed -n "s/version = \"\(.*\)\"/\1/p"); printf "serde_json %s\n" "$v"; [ "$(printf "%s\n1.0.157\n" "$v" | sort -V | head -1)" = "1.0.157" ]
+serde_json 1.0.157

@@ -1,0 +1,7 @@
+$ bash -c cargo audit --ignore RUSTSEC-2024-0449 && cargo audit --no-fetch --file tests/contract/Cargo.lock --ignore RUSTSEC-2024-0449
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1629 security advisories (from ~/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (268 crate dependencies)
+      Loaded 1629 security advisories (from ~/.cargo/advisory-db)
+    Scanning tests/contract/Cargo.lock for vulnerabilities (214 crate dependencies)

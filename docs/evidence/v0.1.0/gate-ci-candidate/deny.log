@@ -1,0 +1,744 @@
+$ cargo deny --locked check
+warning[duplicate]: found 2 duplicate entries for crate 'block-buffer'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:9:1
+   │  
+ 9 │ ╭ block-buffer 0.10.4 registry+https://github.com/rust-lang/crates.io-index
+10 │ │ block-buffer 0.12.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ block-buffer v0.10.4
+     └── digest v0.10.7
+         └── sha2 v0.10.9
+             ├── cranelift-codegen v0.135.11
+             │   ├── cranelift-frontend v0.135.11
+             │   │   └── wasmtime-internal-cranelift v48.0.11
+             │   │       └── wasmtime v48.0.11
+             │   │           ├── ono-kuang-supervisor v0.9.1
+             │   │           │   └── ono-kuang-sdk v0.9.1
+             │   │           │       └── ono-proxmox-plugin v0.1.0
+             │   │           ├── wasmtime-wasi v48.0.11
+             │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+             │   │           └── wasmtime-wasi-io v48.0.11
+             │   │               └── wasmtime-wasi v48.0.11 (*)
+             │   ├── cranelift-native v0.135.11
+             │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+             │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+             │   └── wasmtime-internal-unwinder v48.0.11
+             │       ├── wasmtime v48.0.11 (*)
+             │       └── wasmtime-internal-cranelift v48.0.11 (*)
+             └── wasmtime-environ v48.0.11
+                 ├── wasmtime v48.0.11 (*)
+                 ├── wasmtime-internal-cranelift v48.0.11 (*)
+                 ├── wasmtime-internal-fiber v48.0.11
+                 │   └── wasmtime v48.0.11 (*)
+                 └── wasmtime-internal-unwinder v48.0.11 (*)
+   ├ block-buffer v0.12.2
+     └── digest v0.11.3
+         ├── curve25519-dalek v5.1.0
+         │   └── ed25519-dalek v3.0.0
+         │       └── ono-kuang-protocol v0.9.1
+         │           ├── ono-kuang-sdk v0.9.1
+         │           │   └── ono-proxmox-plugin v0.1.0
+         │           ├── ono-kuang-supervisor v0.9.1
+         │           │   └── ono-kuang-sdk v0.9.1 (*)
+         │           └── ono-proxmox-plugin v0.1.0 (*)
+         └── sha2 v0.11.3
+             ├── ed25519-dalek v3.0.0 (*)
+             ├── ono-change-core v0.9.1
+             │   └── ono-kuang-supervisor v0.9.1 (*)
+             ├── ono-kuang-protocol v0.9.1 (*)
+             ├── ono-kuang-supervisor v0.9.1 (*)
+             ├── ono-spatial-core v0.9.1
+             │   └── ono-temporal-core v0.9.1
+             │       └── ono-kuang-supervisor v0.9.1 (*)
+             └── ono-temporal-core v0.9.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'cpufeatures'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:22:1
+   │  
+22 │ ╭ cpufeatures 0.2.17 registry+https://github.com/rust-lang/crates.io-index
+23 │ │ cpufeatures 0.3.1 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰───────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ cpufeatures v0.2.17
+     └── sha2 v0.10.9
+         ├── cranelift-codegen v0.135.11
+         │   ├── cranelift-frontend v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11
+         │   │       └── wasmtime v48.0.11
+         │   │           ├── ono-kuang-supervisor v0.9.1
+         │   │           │   └── ono-kuang-sdk v0.9.1
+         │   │           │       └── ono-proxmox-plugin v0.1.0
+         │   │           ├── wasmtime-wasi v48.0.11
+         │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+         │   │           └── wasmtime-wasi-io v48.0.11
+         │   │               └── wasmtime-wasi v48.0.11 (*)
+         │   ├── cranelift-native v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+         │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+         │   └── wasmtime-internal-unwinder v48.0.11
+         │       ├── wasmtime v48.0.11 (*)
+         │       └── wasmtime-internal-cranelift v48.0.11 (*)
+         └── wasmtime-environ v48.0.11
+             ├── wasmtime v48.0.11 (*)
+             ├── wasmtime-internal-cranelift v48.0.11 (*)
+             ├── wasmtime-internal-fiber v48.0.11
+             │   └── wasmtime v48.0.11 (*)
+             └── wasmtime-internal-unwinder v48.0.11 (*)
+   ├ cpufeatures v0.3.1
+     ├── chacha20 v0.10.2
+     │   └── rand v0.10.4
+     │       └── wasmtime-wasi v48.0.11
+     │           └── ono-kuang-supervisor v0.9.1
+     │               └── ono-kuang-sdk v0.9.1
+     │                   └── ono-proxmox-plugin v0.1.0
+     ├── curve25519-dalek v5.1.0
+     │   └── ed25519-dalek v3.0.0
+     │       └── ono-kuang-protocol v0.9.1
+     │           ├── ono-kuang-sdk v0.9.1 (*)
+     │           ├── ono-kuang-supervisor v0.9.1 (*)
+     │           └── ono-proxmox-plugin v0.1.0 (*)
+     └── sha2 v0.11.3
+         ├── ed25519-dalek v3.0.0 (*)
+         ├── ono-change-core v0.9.1
+         │   └── ono-kuang-supervisor v0.9.1 (*)
+         ├── ono-kuang-protocol v0.9.1 (*)
+         ├── ono-kuang-supervisor v0.9.1 (*)
+         ├── ono-spatial-core v0.9.1
+         │   └── ono-temporal-core v0.9.1
+         │       └── ono-kuang-supervisor v0.9.1 (*)
+         └── ono-temporal-core v0.9.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'crypto-common'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:41:1
+   │  
+41 │ ╭ crypto-common 0.1.7 registry+https://github.com/rust-lang/crates.io-index
+42 │ │ crypto-common 0.2.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ crypto-common v0.1.7
+     └── digest v0.10.7
+         └── sha2 v0.10.9
+             ├── cranelift-codegen v0.135.11
+             │   ├── cranelift-frontend v0.135.11
+             │   │   └── wasmtime-internal-cranelift v48.0.11
+             │   │       └── wasmtime v48.0.11
+             │   │           ├── ono-kuang-supervisor v0.9.1
+             │   │           │   └── ono-kuang-sdk v0.9.1
+             │   │           │       └── ono-proxmox-plugin v0.1.0
+             │   │           ├── wasmtime-wasi v48.0.11
+             │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+             │   │           └── wasmtime-wasi-io v48.0.11
+             │   │               └── wasmtime-wasi v48.0.11 (*)
+             │   ├── cranelift-native v0.135.11
+             │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+             │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+             │   └── wasmtime-internal-unwinder v48.0.11
+             │       ├── wasmtime v48.0.11 (*)
+             │       └── wasmtime-internal-cranelift v48.0.11 (*)
+             └── wasmtime-environ v48.0.11
+                 ├── wasmtime v48.0.11 (*)
+                 ├── wasmtime-internal-cranelift v48.0.11 (*)
+                 ├── wasmtime-internal-fiber v48.0.11
+                 │   └── wasmtime v48.0.11 (*)
+                 └── wasmtime-internal-unwinder v48.0.11 (*)
+   ├ crypto-common v0.2.2
+     └── digest v0.11.3
+         ├── curve25519-dalek v5.1.0
+         │   └── ed25519-dalek v3.0.0
+         │       └── ono-kuang-protocol v0.9.1
+         │           ├── ono-kuang-sdk v0.9.1
+         │           │   └── ono-proxmox-plugin v0.1.0
+         │           ├── ono-kuang-supervisor v0.9.1
+         │           │   └── ono-kuang-sdk v0.9.1 (*)
+         │           └── ono-proxmox-plugin v0.1.0 (*)
+         └── sha2 v0.11.3
+             ├── ed25519-dalek v3.0.0 (*)
+             ├── ono-change-core v0.9.1
+             │   └── ono-kuang-supervisor v0.9.1 (*)
+             ├── ono-kuang-protocol v0.9.1 (*)
+             ├── ono-kuang-supervisor v0.9.1 (*)
+             ├── ono-spatial-core v0.9.1
+             │   └── ono-temporal-core v0.9.1
+             │       └── ono-kuang-supervisor v0.9.1 (*)
+             └── ono-temporal-core v0.9.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'digest'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:48:1
+   │  
+48 │ ╭ digest 0.10.7 registry+https://github.com/rust-lang/crates.io-index
+49 │ │ digest 0.11.3 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰───────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ digest v0.10.7
+     └── sha2 v0.10.9
+         ├── cranelift-codegen v0.135.11
+         │   ├── cranelift-frontend v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11
+         │   │       └── wasmtime v48.0.11
+         │   │           ├── ono-kuang-supervisor v0.9.1
+         │   │           │   └── ono-kuang-sdk v0.9.1
+         │   │           │       └── ono-proxmox-plugin v0.1.0
+         │   │           ├── wasmtime-wasi v48.0.11
+         │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+         │   │           └── wasmtime-wasi-io v48.0.11
+         │   │               └── wasmtime-wasi v48.0.11 (*)
+         │   ├── cranelift-native v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+         │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+         │   └── wasmtime-internal-unwinder v48.0.11
+         │       ├── wasmtime v48.0.11 (*)
+         │       └── wasmtime-internal-cranelift v48.0.11 (*)
+         └── wasmtime-environ v48.0.11
+             ├── wasmtime v48.0.11 (*)
+             ├── wasmtime-internal-cranelift v48.0.11 (*)
+             ├── wasmtime-internal-fiber v48.0.11
+             │   └── wasmtime v48.0.11 (*)
+             └── wasmtime-internal-unwinder v48.0.11 (*)
+   ├ digest v0.11.3
+     ├── curve25519-dalek v5.1.0
+     │   └── ed25519-dalek v3.0.0
+     │       └── ono-kuang-protocol v0.9.1
+     │           ├── ono-kuang-sdk v0.9.1
+     │           │   └── ono-proxmox-plugin v0.1.0
+     │           ├── ono-kuang-supervisor v0.9.1
+     │           │   └── ono-kuang-sdk v0.9.1 (*)
+     │           └── ono-proxmox-plugin v0.1.0 (*)
+     └── sha2 v0.11.3
+         ├── ed25519-dalek v3.0.0 (*)
+         ├── ono-change-core v0.9.1
+         │   └── ono-kuang-supervisor v0.9.1 (*)
+         ├── ono-kuang-protocol v0.9.1 (*)
+         ├── ono-kuang-supervisor v0.9.1 (*)
+         ├── ono-spatial-core v0.9.1
+         │   └── ono-temporal-core v0.9.1
+         │       └── ono-kuang-supervisor v0.9.1 (*)
+         └── ono-temporal-core v0.9.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'getrandom'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:71:1
+   │  
+71 │ ╭ getrandom 0.2.17 registry+https://github.com/rust-lang/crates.io-index
+72 │ │ getrandom 0.4.4 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ getrandom v0.2.17
+     └── ring v0.17.14
+         ├── rcgen v0.13.2
+         │   └── (dev) ono-proxmox-https v0.1.0
+         │       └── ono-proxmox-plugin v0.1.0
+         ├── rustls v0.23.48
+         │   └── ono-proxmox-https v0.1.0 (*)
+         └── rustls-webpki v0.103.17
+             └── rustls v0.23.48 (*)
+   ├ getrandom v0.4.4
+     └── rand v0.10.4
+         └── wasmtime-wasi v48.0.11
+             └── ono-kuang-supervisor v0.9.1
+                 └── ono-kuang-sdk v0.9.1
+                     └── ono-proxmox-plugin v0.1.0
+
+warning[duplicate]: found 2 duplicate entries for crate 'hashbrown'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:75:1
+   │  
+75 │ ╭ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
+76 │ │ hashbrown 0.17.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ hashbrown v0.16.1
+     └── gimli v0.33.0
+         ├── cranelift-codegen v0.135.11
+         │   ├── cranelift-frontend v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11
+         │   │       └── wasmtime v48.0.11
+         │   │           ├── ono-kuang-supervisor v0.9.1
+         │   │           │   └── ono-kuang-sdk v0.9.1
+         │   │           │       └── ono-proxmox-plugin v0.1.0
+         │   │           ├── wasmtime-wasi v48.0.11
+         │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+         │   │           └── wasmtime-wasi-io v48.0.11
+         │   │               └── wasmtime-wasi v48.0.11 (*)
+         │   ├── cranelift-native v0.135.11
+         │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+         │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+         │   └── wasmtime-internal-unwinder v48.0.11
+         │       ├── wasmtime v48.0.11 (*)
+         │       └── wasmtime-internal-cranelift v48.0.11 (*)
+         ├── wasmtime-environ v48.0.11
+         │   ├── wasmtime v48.0.11 (*)
+         │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+         │   ├── wasmtime-internal-fiber v48.0.11
+         │   │   └── wasmtime v48.0.11 (*)
+         │   └── wasmtime-internal-unwinder v48.0.11 (*)
+         └── wasmtime-internal-cranelift v48.0.11 (*)
+   ├ hashbrown v0.17.2
+     ├── cranelift-codegen v0.135.11
+     │   ├── cranelift-frontend v0.135.11
+     │   │   └── wasmtime-internal-cranelift v48.0.11
+     │   │       └── wasmtime v48.0.11
+     │   │           ├── ono-kuang-supervisor v0.9.1
+     │   │           │   └── ono-kuang-sdk v0.9.1
+     │   │           │       └── ono-proxmox-plugin v0.1.0
+     │   │           ├── wasmtime-wasi v48.0.11
+     │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+     │   │           └── wasmtime-wasi-io v48.0.11
+     │   │               └── wasmtime-wasi v48.0.11 (*)
+     │   ├── cranelift-native v0.135.11
+     │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+     │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+     │   └── wasmtime-internal-unwinder v48.0.11
+     │       ├── wasmtime v48.0.11 (*)
+     │       └── wasmtime-internal-cranelift v48.0.11 (*)
+     ├── cranelift-frontend v0.135.11 (*)
+     ├── indexmap v2.14.2
+     │   ├── gimli v0.33.0
+     │   │   ├── cranelift-codegen v0.135.11 (*)
+     │   │   ├── wasmtime-environ v48.0.11
+     │   │   │   ├── wasmtime v48.0.11 (*)
+     │   │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+     │   │   │   ├── wasmtime-internal-fiber v48.0.11
+     │   │   │   │   └── wasmtime v48.0.11 (*)
+     │   │   │   └── wasmtime-internal-unwinder v48.0.11 (*)
+     │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+     │   ├── object v0.39.1
+     │   │   ├── wasmtime v48.0.11 (*)
+     │   │   ├── wasmtime-environ v48.0.11 (*)
+     │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+     │   │   └── wasmtime-internal-unwinder v48.0.11 (*)
+     │   ├── serde_json v1.0.157
+     │   │   ├── (build) ono-adapter v0.9.1
+     │   │   │   └── ono-kuang-supervisor v0.9.1 (*)
+     │   │   ├── ono-kuang-protocol v0.9.1
+     │   │   │   ├── ono-kuang-sdk v0.9.1 (*)
+     │   │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+     │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+     │   │   ├── ono-kuang-sdk v0.9.1 (*)
+     │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+     │   │   ├── ono-model-broker v0.9.1
+     │   │   │   └── ono-kuang-supervisor v0.9.1 (*)
+     │   │   ├── ono-provider-proxmox v0.1.0
+     │   │   │   ├── ono-proxmox-https v0.1.0
+     │   │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+     │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+     │   │   ├── ono-proxmox-plugin v0.1.0 (*)
+     │   │   ├── (build) ono-value v0.9.1
+     │   │   │   ├── ono-adapter v0.9.1 (*)
+     │   │   │   ├── ono-change-core v0.9.1
+     │   │   │   │   └── ono-kuang-supervisor v0.9.1 (*)
+     │   │   │   ├── ono-graph v0.9.1
+     │   │   │   │   └── ono-spatial-core v0.9.1
+     │   │   │   │       └── ono-temporal-core v0.9.1
+     │   │   │   │           └── ono-kuang-supervisor v0.9.1 (*)
+     │   │   │   ├── ono-kuang-protocol v0.9.1 (*)
+     │   │   │   ├── ono-kuang-sdk v0.9.1 (*)
+     │   │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+     │   │   │   ├── ono-pipeline v0.9.1
+     │   │   │   │   ├── ono-graph v0.9.1 (*)
+     │   │   │   │   └── ono-provider-api v0.9.1
+     │   │   │   │       ├── ono-graph v0.9.1 (*)
+     │   │   │   │       └── ono-spatial-core v0.9.1 (*)
+     │   │   │   ├── ono-provider-api v0.9.1 (*)
+     │   │   │   ├── ono-proxmox-plugin v0.1.0 (*)
+     │   │   │   ├── ono-render v0.9.1
+     │   │   │   │   ├── ono-graph v0.9.1 (*)
+     │   │   │   │   └── ono-spatial-core v0.9.1 (*)
+     │   │   │   ├── ono-spatial-core v0.9.1 (*)
+     │   │   │   └── ono-temporal-core v0.9.1 (*)
+     │   │   ├── wit-component v0.254.2
+     │   │   │   └── wasmtime-internal-wit-bindgen v48.0.11
+     │   │   │       └── wasmtime-internal-component-macro v48.0.11
+     │   │   │           └── wasmtime v48.0.11 (*)
+     │   │   └── wit-parser v0.254.2
+     │   │       ├── wasmtime-internal-component-macro v48.0.11 (*)
+     │   │       ├── wasmtime-internal-wit-bindgen v48.0.11 (*)
+     │   │       └── wit-component v0.254.2 (*)
+     │   ├── serde_yaml_ng v0.10.0
+     │   │   ├── (build) ono-adapter v0.9.1 (*)
+     │   │   ├── ono-kuang-protocol v0.9.1 (*)
+     │   │   ├── ono-model-broker v0.9.1 (*)
+     │   │   └── (build) ono-value v0.9.1 (*)
+     │   ├── wasm-metadata v0.254.2
+     │   │   └── wit-component v0.254.2 (*)
+     │   ├── wasmparser v0.254.2
+     │   │   ├── wasm-encoder v0.254.2
+     │   │   │   ├── wasm-metadata v0.254.2 (*)
+     │   │   │   ├── wasmtime-environ v48.0.11 (*)
+     │   │   │   └── wit-component v0.254.2 (*)
+     │   │   ├── wasm-metadata v0.254.2 (*)
+     │   │   ├── wasmprinter v0.254.2
+     │   │   │   └── wasmtime-environ v48.0.11 (*)
+     │   │   ├── wasmtime v48.0.11 (*)
+     │   │   ├── wasmtime-environ v48.0.11 (*)
+     │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+     │   │   ├── wit-component v0.254.2 (*)
+     │   │   └── wit-parser v0.254.2 (*)
+     │   ├── wasmtime-environ v48.0.11 (*)
+     │   ├── wasmtime-internal-wit-bindgen v48.0.11 (*)
+     │   ├── wit-component v0.254.2 (*)
+     │   └── wit-parser v0.254.2 (*)
+     ├── object v0.39.1 (*)
+     ├── regalloc2 v0.15.4
+     │   └── cranelift-codegen v0.135.11 (*)
+     ├── wasmparser v0.254.2 (*)
+     ├── wasmtime-environ v48.0.11 (*)
+     ├── wasmtime-internal-core v48.0.11
+     │   ├── cranelift-bforest v0.135.11
+     │   │   ├── cranelift-codegen v0.135.11 (*)
+     │   │   └── wasmtime-environ v48.0.11 (*)
+     │   ├── cranelift-bitset v0.135.11
+     │   │   ├── cranelift-codegen v0.135.11 (*)
+     │   │   ├── cranelift-entity v0.135.11
+     │   │   │   ├── cranelift-bforest v0.135.11 (*)
+     │   │   │   ├── cranelift-codegen v0.135.11 (*)
+     │   │   │   ├── wasmtime-environ v48.0.11 (*)
+     │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+     │   │   ├── pulley-interpreter v48.0.11
+     │   │   │   ├── cranelift-codegen v0.135.11 (*)
+     │   │   │   ├── cranelift-codegen-meta v0.135.11
+     │   │   │   │   └── (build) cranelift-codegen v0.135.11 (*)
+     │   │   │   ├── wasmtime v48.0.11 (*)
+     │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+     │   │   └── wasmtime-environ v48.0.11 (*)
+     │   ├── cranelift-codegen v0.135.11 (*)
+     │   ├── cranelift-entity v0.135.11 (*)
+     │   ├── pulley-interpreter v48.0.11 (*)
+     │   ├── wasmtime v48.0.11 (*)
+     │   ├── wasmtime-environ v48.0.11 (*)
+     │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+     │   └── wasmtime-internal-jit-icache-coherence v48.0.11
+     │       └── wasmtime v48.0.11 (*)
+     └── wit-parser v0.254.2 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'io-lifetimes'
+   ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:91:1
+   │  
+91 │ ╭ io-lifetimes 2.0.4 registry+https://github.com/rust-lang/crates.io-index
+92 │ │ io-lifetimes 3.0.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰────────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ io-lifetimes v2.0.4
+     └── fs-set-times v0.20.4
+         └── cap-primitives v4.0.3
+             └── wasmtime-wasi v48.0.11
+                 └── ono-kuang-supervisor v0.9.1
+                     └── ono-kuang-sdk v0.9.1
+                         └── ono-proxmox-plugin v0.1.0
+   ├ io-lifetimes v3.0.2
+     ├── cap-primitives v4.0.3
+     │   └── wasmtime-wasi v48.0.11
+     │       └── ono-kuang-supervisor v0.9.1
+     │           └── ono-kuang-sdk v0.9.1
+     │               └── ono-proxmox-plugin v0.1.0
+     └── io-extras v0.19.1
+         └── cap-primitives v4.0.3 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'sha2'
+    ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:169:1
+    │  
+169 │ ╭ sha2 0.10.9 registry+https://github.com/rust-lang/crates.io-index
+170 │ │ sha2 0.11.3 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ sha2 v0.10.9
+      ├── cranelift-codegen v0.135.11
+      │   ├── cranelift-frontend v0.135.11
+      │   │   └── wasmtime-internal-cranelift v48.0.11
+      │   │       └── wasmtime v48.0.11
+      │   │           ├── ono-kuang-supervisor v0.9.1
+      │   │           │   └── ono-kuang-sdk v0.9.1
+      │   │           │       └── ono-proxmox-plugin v0.1.0
+      │   │           ├── wasmtime-wasi v48.0.11
+      │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+      │   │           └── wasmtime-wasi-io v48.0.11
+      │   │               └── wasmtime-wasi v48.0.11 (*)
+      │   ├── cranelift-native v0.135.11
+      │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │   └── wasmtime-internal-unwinder v48.0.11
+      │       ├── wasmtime v48.0.11 (*)
+      │       └── wasmtime-internal-cranelift v48.0.11 (*)
+      └── wasmtime-environ v48.0.11
+          ├── wasmtime v48.0.11 (*)
+          ├── wasmtime-internal-cranelift v48.0.11 (*)
+          ├── wasmtime-internal-fiber v48.0.11
+          │   └── wasmtime v48.0.11 (*)
+          └── wasmtime-internal-unwinder v48.0.11 (*)
+    ├ sha2 v0.11.3
+      ├── ed25519-dalek v3.0.0
+      │   └── ono-kuang-protocol v0.9.1
+      │       ├── ono-kuang-sdk v0.9.1
+      │       │   └── ono-proxmox-plugin v0.1.0
+      │       ├── ono-kuang-supervisor v0.9.1
+      │       │   └── ono-kuang-sdk v0.9.1 (*)
+      │       └── ono-proxmox-plugin v0.1.0 (*)
+      ├── ono-change-core v0.9.1
+      │   └── ono-kuang-supervisor v0.9.1 (*)
+      ├── ono-kuang-protocol v0.9.1 (*)
+      ├── ono-kuang-supervisor v0.9.1 (*)
+      ├── ono-spatial-core v0.9.1
+      │   └── ono-temporal-core v0.9.1
+      │       └── ono-kuang-supervisor v0.9.1 (*)
+      └── ono-temporal-core v0.9.1 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'syn'
+    ┌─ ~/git/ono-sendai-proxmox/Cargo.lock:179:1
+    │  
+179 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
+180 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ syn v2.0.119
+      ├── curve25519-dalek-derive v0.1.1
+      │   └── curve25519-dalek v5.1.0
+      │       └── ed25519-dalek v3.0.0
+      │           └── ono-kuang-protocol v0.9.1
+      │               ├── ono-kuang-sdk v0.9.1
+      │               │   └── ono-proxmox-plugin v0.1.0
+      │               ├── ono-kuang-supervisor v0.9.1
+      │               │   └── ono-kuang-sdk v0.9.1 (*)
+      │               └── ono-proxmox-plugin v0.1.0 (*)
+      ├── pulley-macros v48.0.11
+      │   └── pulley-interpreter v48.0.11
+      │       ├── cranelift-codegen v0.135.11
+      │       │   ├── cranelift-frontend v0.135.11
+      │       │   │   └── wasmtime-internal-cranelift v48.0.11
+      │       │   │       └── wasmtime v48.0.11
+      │       │   │           ├── ono-kuang-supervisor v0.9.1 (*)
+      │       │   │           ├── wasmtime-wasi v48.0.11
+      │       │   │           │   └── ono-kuang-supervisor v0.9.1 (*)
+      │       │   │           └── wasmtime-wasi-io v48.0.11
+      │       │   │               └── wasmtime-wasi v48.0.11 (*)
+      │       │   ├── cranelift-native v0.135.11
+      │       │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │       │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │       │   └── wasmtime-internal-unwinder v48.0.11
+      │       │       ├── wasmtime v48.0.11 (*)
+      │       │       └── wasmtime-internal-cranelift v48.0.11 (*)
+      │       ├── cranelift-codegen-meta v0.135.11
+      │       │   └── (build) cranelift-codegen v0.135.11 (*)
+      │       ├── wasmtime v48.0.11 (*)
+      │       └── wasmtime-internal-cranelift v48.0.11 (*)
+      ├── tracing-attributes v0.1.31
+      │   └── tracing v0.1.44
+      │       ├── wasmtime-wasi v48.0.11 (*)
+      │       └── wasmtime-wasi-io v48.0.11 (*)
+      ├── wasmtime-internal-component-macro v48.0.11
+      │   └── wasmtime v48.0.11 (*)
+      └── wasmtime-internal-versioned-export-macros v48.0.11
+          ├── (build) wasmtime v48.0.11 (*)
+          ├── wasmtime-internal-cranelift v48.0.11 (*)
+          └── (build) wasmtime-internal-fiber v48.0.11
+              └── wasmtime v48.0.11 (*)
+    ├ syn v3.0.10
+      ├── async-trait v0.1.92
+      │   ├── ono-graph v0.9.1
+      │   │   └── ono-spatial-core v0.9.1
+      │   │       └── ono-temporal-core v0.9.1
+      │   │           └── ono-kuang-supervisor v0.9.1
+      │   │               └── ono-kuang-sdk v0.9.1
+      │   │                   └── ono-proxmox-plugin v0.1.0
+      │   ├── ono-kuang-supervisor v0.9.1 (*)
+      │   ├── ono-model-broker v0.9.1
+      │   │   └── ono-kuang-supervisor v0.9.1 (*)
+      │   ├── ono-provider-api v0.9.1
+      │   │   ├── ono-graph v0.9.1 (*)
+      │   │   └── ono-spatial-core v0.9.1 (*)
+      │   ├── wasmtime v48.0.11
+      │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+      │   │   ├── wasmtime-wasi v48.0.11
+      │   │   │   └── ono-kuang-supervisor v0.9.1 (*)
+      │   │   └── wasmtime-wasi-io v48.0.11
+      │   │       └── wasmtime-wasi v48.0.11 (*)
+      │   ├── wasmtime-wasi v48.0.11 (*)
+      │   └── wasmtime-wasi-io v48.0.11 (*)
+      ├── displaydoc v0.2.7
+      │   ├── icu_collections v2.4.0
+      │   │   ├── icu_normalizer v2.4.0
+      │   │   │   └── idna_adapter v1.2.2
+      │   │   │       └── idna v1.1.0
+      │   │   │           └── url v2.5.9
+      │   │   │               └── wasmtime-wasi v48.0.11 (*)
+      │   │   └── icu_properties v2.4.0
+      │   │       └── idna_adapter v1.2.2 (*)
+      │   ├── icu_locale_core v2.4.0
+      │   │   ├── icu_properties v2.4.0 (*)
+      │   │   └── icu_provider v2.4.0
+      │   │       ├── icu_normalizer v2.4.0 (*)
+      │   │       └── icu_properties v2.4.0 (*)
+      │   ├── icu_properties v2.4.0 (*)
+      │   ├── icu_provider v2.4.0 (*)
+      │   ├── tinystr v0.8.5
+      │   │   └── icu_locale_core v2.4.0 (*)
+      │   └── zerotrie v0.2.5
+      │       ├── icu_properties v2.4.0 (*)
+      │       └── icu_provider v2.4.0 (*)
+      ├── serde_derive v1.0.229
+      │   ├── cranelift-bitset v0.135.11
+      │   │   ├── cranelift-codegen v0.135.11
+      │   │   │   ├── cranelift-frontend v0.135.11
+      │   │   │   │   └── wasmtime-internal-cranelift v48.0.11
+      │   │   │   │       └── wasmtime v48.0.11 (*)
+      │   │   │   ├── cranelift-native v0.135.11
+      │   │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   │   └── wasmtime-internal-unwinder v48.0.11
+      │   │   │       ├── wasmtime v48.0.11 (*)
+      │   │   │       └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   ├── cranelift-entity v0.135.11
+      │   │   │   ├── cranelift-bforest v0.135.11
+      │   │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   │   └── wasmtime-environ v48.0.11
+      │   │   │   │       ├── wasmtime v48.0.11 (*)
+      │   │   │   │       ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   │   │       ├── wasmtime-internal-fiber v48.0.11
+      │   │   │   │       │   └── wasmtime v48.0.11 (*)
+      │   │   │   │       └── wasmtime-internal-unwinder v48.0.11 (*)
+      │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   ├── pulley-interpreter v48.0.11
+      │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── cranelift-codegen-meta v0.135.11
+      │   │   │   │   └── (build) cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── wasmtime v48.0.11 (*)
+      │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   └── wasmtime-environ v48.0.11 (*)
+      │   ├── cranelift-codegen v0.135.11 (*)
+      │   ├── cranelift-entity v0.135.11 (*)
+      │   ├── serde v1.0.229
+      │   │   ├── cranelift-bitset v0.135.11 (*)
+      │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   ├── cranelift-entity v0.135.11 (*)
+      │   │   ├── ono-adapter v0.9.1
+      │   │   │   └── ono-kuang-supervisor v0.9.1 (*)
+      │   │   ├── ono-kuang-protocol v0.9.1
+      │   │   │   ├── ono-kuang-sdk v0.9.1 (*)
+      │   │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+      │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+      │   │   ├── ono-kuang-supervisor v0.9.1 (*)
+      │   │   ├── ono-model-broker v0.9.1 (*)
+      │   │   ├── ono-provider-proxmox v0.1.0
+      │   │   │   ├── ono-proxmox-https v0.1.0
+      │   │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+      │   │   │   └── ono-proxmox-plugin v0.1.0 (*)
+      │   │   ├── postcard v1.2.0
+      │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── wasmtime v48.0.11 (*)
+      │   │   │   └── wasmtime-environ v48.0.11 (*)
+      │   │   ├── regalloc2 v0.15.4
+      │   │   │   └── cranelift-codegen v0.135.11 (*)
+      │   │   ├── serde_yaml_ng v0.10.0
+      │   │   │   ├── (build) ono-adapter v0.9.1 (*)
+      │   │   │   ├── ono-kuang-protocol v0.9.1 (*)
+      │   │   │   ├── ono-model-broker v0.9.1 (*)
+      │   │   │   └── (build) ono-value v0.9.1
+      │   │   │       ├── ono-adapter v0.9.1 (*)
+      │   │   │       ├── ono-change-core v0.9.1
+      │   │   │       │   └── ono-kuang-supervisor v0.9.1 (*)
+      │   │   │       ├── ono-graph v0.9.1 (*)
+      │   │   │       ├── ono-kuang-protocol v0.9.1 (*)
+      │   │   │       ├── ono-kuang-sdk v0.9.1 (*)
+      │   │   │       ├── ono-kuang-supervisor v0.9.1 (*)
+      │   │   │       ├── ono-pipeline v0.9.1
+      │   │   │       │   ├── ono-graph v0.9.1 (*)
+      │   │   │       │   └── ono-provider-api v0.9.1 (*)
+      │   │   │       ├── ono-provider-api v0.9.1 (*)
+      │   │   │       ├── ono-proxmox-plugin v0.1.0 (*)
+      │   │   │       ├── ono-render v0.9.1
+      │   │   │       │   ├── ono-graph v0.9.1 (*)
+      │   │   │       │   └── ono-spatial-core v0.9.1 (*)
+      │   │   │       ├── ono-spatial-core v0.9.1 (*)
+      │   │   │       └── ono-temporal-core v0.9.1 (*)
+      │   │   ├── smallvec v1.16.6
+      │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── cranelift-frontend v0.135.11 (*)
+      │   │   │   ├── icu_normalizer v2.4.0 (*)
+      │   │   │   ├── idna v1.1.0 (*)
+      │   │   │   ├── regalloc2 v0.15.4 (*)
+      │   │   │   ├── wasmtime v48.0.11 (*)
+      │   │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   │   └── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   ├── wasmparser v0.254.2
+      │   │   │   ├── wasm-encoder v0.254.2
+      │   │   │   │   ├── wasm-metadata v0.254.2
+      │   │   │   │   │   └── wit-component v0.254.2
+      │   │   │   │   │       └── wasmtime-internal-wit-bindgen v48.0.11
+      │   │   │   │   │           └── wasmtime-internal-component-macro v48.0.11
+      │   │   │   │   │               └── wasmtime v48.0.11 (*)
+      │   │   │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   │   │   └── wit-component v0.254.2 (*)
+      │   │   │   ├── wasm-metadata v0.254.2 (*)
+      │   │   │   ├── wasmprinter v0.254.2
+      │   │   │   │   └── wasmtime-environ v48.0.11 (*)
+      │   │   │   ├── wasmtime v48.0.11 (*)
+      │   │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   │   ├── wit-component v0.254.2 (*)
+      │   │   │   └── wit-parser v0.254.2
+      │   │   │       ├── wasmtime-internal-component-macro v48.0.11 (*)
+      │   │   │       ├── wasmtime-internal-wit-bindgen v48.0.11 (*)
+      │   │   │       └── wit-component v0.254.2 (*)
+      │   │   ├── wasmtime v48.0.11 (*)
+      │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   ├── wasmtime-internal-core v48.0.11
+      │   │   │   ├── cranelift-bforest v0.135.11 (*)
+      │   │   │   ├── cranelift-bitset v0.135.11 (*)
+      │   │   │   ├── cranelift-codegen v0.135.11 (*)
+      │   │   │   ├── cranelift-entity v0.135.11 (*)
+      │   │   │   ├── pulley-interpreter v48.0.11 (*)
+      │   │   │   ├── wasmtime v48.0.11 (*)
+      │   │   │   ├── wasmtime-environ v48.0.11 (*)
+      │   │   │   ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │   │   │   └── wasmtime-internal-jit-icache-coherence v48.0.11
+      │   │   │       └── wasmtime v48.0.11 (*)
+      │   │   ├── wit-component v0.254.2 (*)
+      │   │   └── wit-parser v0.254.2 (*)
+      │   ├── wasmtime v48.0.11 (*)
+      │   ├── wasmtime-environ v48.0.11 (*)
+      │   ├── wit-component v0.254.2 (*)
+      │   └── wit-parser v0.254.2 (*)
+      ├── synstructure v0.14.0
+      │   ├── yoke-derive v0.8.4
+      │   │   └── yoke v0.8.4
+      │   │       ├── icu_collections v2.4.0 (*)
+      │   │       ├── icu_provider v2.4.0 (*)
+      │   │       ├── zerotrie v0.2.5 (*)
+      │   │       └── zerovec v0.11.9
+      │   │           ├── icu_collections v2.4.0 (*)
+      │   │           ├── icu_locale_core v2.4.0 (*)
+      │   │           ├── icu_normalizer v2.4.0 (*)
+      │   │           ├── icu_properties v2.4.0 (*)
+      │   │           ├── icu_provider v2.4.0 (*)
+      │   │           ├── potential_utf v0.1.6
+      │   │           │   └── icu_collections v2.4.0 (*)
+      │   │           └── tinystr v0.8.5 (*)
+      │   └── zerofrom-derive v0.1.8
+      │       └── zerofrom v0.1.8
+      │           ├── icu_collections v2.4.0 (*)
+      │           ├── icu_provider v2.4.0 (*)
+      │           ├── yoke v0.8.4 (*)
+      │           ├── zerotrie v0.2.5 (*)
+      │           └── zerovec v0.11.9 (*)
+      ├── thiserror-impl v2.0.21
+      │   └── thiserror v2.0.21
+      │       ├── cobs v0.3.0
+      │       │   └── postcard v1.2.0 (*)
+      │       ├── ono-kuang-protocol v0.9.1 (*)
+      │       ├── ono-kuang-sdk v0.9.1 (*)
+      │       ├── ono-kuang-supervisor v0.9.1 (*)
+      │       ├── wasmtime-internal-cranelift v48.0.11 (*)
+      │       └── wasmtime-wasi v48.0.11 (*)
+      ├── tokio-macros v2.7.2
+      │   └── tokio v1.54.1
+      │       ├── ono-graph v0.9.1 (*)
+      │       ├── ono-kuang-supervisor v0.9.1 (*)
+      │       ├── ono-model-broker v0.9.1 (*)
+      │       ├── ono-pipeline v0.9.1 (*)
+      │       ├── ono-provider-api v0.9.1 (*)
+      │       └── wasmtime-wasi v48.0.11 (*)
+      ├── yoke-derive v0.8.4 (*)
+      ├── zerofrom-derive v0.1.8 (*)
+      └── zerovec-derive v0.11.7
+          └── zerovec v0.11.9 (*)
+
+advisories ok, bans ok, licenses ok, sources ok

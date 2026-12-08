@@ -1,0 +1,16 @@
+$ python3 tests/real/run_real.py ~/.cache/ono-proxmox/ono-0.9.1/usr/bin/ono docs/evidence/v0.1.0/gate-ci-candidate/real
+R01  PASS F-G01          manifest accepted; wasm tier; five targets, no commands; install and load contact nothing
+R02  PASS F-G02,F-G13    configuration validated before any I/O; deferred backends refused; errors never echo values
+R03  PASS F-G02          selection: implicit single instance; ambiguity and unknown ids refused before I/O
+R04  PASS F-G02          two instances with the same VMID and name stay distinct (sequential grants; coexistence is blocked by O-10)
+R05  PASS F-G03          TLS: valid CA accepted; untrusted issuer, wrong name, plaintext refused with no request
+R06  PASS F-G03,F-G12    request capture: only GET, only allowlisted routes; redirect not followed; broker refuses other hosts and ports
+R07  PASS F-G04          no network grant after install; exact grant required; files limited to the configuration layout
+R08  PASS F-G04,F-G06    credentials: malformed token refused; deleted (401) and rotated tokens; no prompts; canary never leaks
+R09  PASS F-G05,F-G14    typed schemas, no identity, not enterable; provider text passes through as data
+R10  PASS F-G06          error taxonomy on the real host
+R11  PASS F-G06,F-G07    partial answers, empty visibility, denied cluster status, unknown row types, freshness
+R12  PASS F-G08          request budget, invocation time, memory and a 10,000-row answer on the real host
+R13  PASS F-G09          documented examples execute (against fixtures; the lab part is separate)
+R14  PASS F-G08          large valid answers: 15.4 MiB processed within memory_max; > 16 MiB refused; the package stays loaded
+R15  PASS F-G01          component failure: the session survives, unrelated commands work, the failure is reported, `load plugin` recovers

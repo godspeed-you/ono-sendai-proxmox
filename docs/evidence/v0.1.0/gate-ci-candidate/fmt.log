@@ -1,0 +1,1 @@
+$ bash -c cargo fmt --all -- --check && cargo fmt --manifest-path tests/contract/Cargo.toml -- --check

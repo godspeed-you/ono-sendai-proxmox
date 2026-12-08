@@ -1,0 +1,7 @@
+$ python3 tests/real/run_signing.py ~/.cache/ono-proxmox/ono-0.9.1/usr/bin/ono ~/.cache/ono-proxmox/tools/bin/kuang-sign docs/evidence/v0.1.0/gate-ci-candidate/signing
+S01  PASS signed with an ephemeral key; unenrolled publisher is `unknown`, not trusted
+S02  PASS enrolled key: verified, trusted, installed
+S03  PASS a file changed after signing is detected and refused
+S04  PASS signed with a key that is not the enrolled one
+S05  PASS a revoked key is untrusted and blocks installation
+S06  PASS remove plugin removes the package

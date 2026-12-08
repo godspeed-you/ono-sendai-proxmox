@@ -1,0 +1,3 @@
+$ bash -c cd docs/specs/v0.1.0-foundation && sha256sum -c FREEZE.sha256
+SPEC.md: OK
+ACCEPTANCE.md: OK
