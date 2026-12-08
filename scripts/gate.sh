@@ -9,6 +9,12 @@ cd "$(dirname "$0")/.."
 . scripts/env.sh
 : "${ONO:?set ONO to the ono binary of the baseline under test}"
 : "${KUANG_SIGN:?set KUANG_SIGN to kuang-sign built from the pinned core}"
+# `install plugin` compiles components with the `kuang-compile` found on PATH; the harness puts
+# the directory of $ONO first, so the matching compiler must sit beside the ono binary.
+if [ ! -x "$(dirname "$ONO")/kuang-compile" ]; then
+  echo "kuang-compile of the same build must be beside $ONO (a different engine version cannot load the component)" >&2
+  exit 2
+fi
 EVIDENCE="${1:-docs/evidence/v0.1.0/gate-$(date -u +%Y%m%dT%H%M%SZ)}"
 mkdir -p "$EVIDENCE"
 SUMMARY="$EVIDENCE/summary.tsv"
