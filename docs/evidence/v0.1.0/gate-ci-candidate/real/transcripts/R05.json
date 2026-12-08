@@ -1,0 +1,66 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.295
+ },
+ {
+  "label": "grant localhost:43753",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=43753 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"43753\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.033
+ },
+ {
+  "label": null,
+  "script": "get pve-cluster --instance good | select pve_version mode | to json",
+  "exit": 0,
+  "stdout": "[{\"pve_version\":\"9.1.2\",\"mode\":\"cluster\"}]\n",
+  "stderr": "",
+  "seconds": 0.141
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance untrusted | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0401 provider.unavailable instance `untrusted`: GET /version: unavailable [tls]: certificate is not issued by the configured CA\n",
+  "seconds": 0.116
+ },
+ {
+  "label": "grant localhost:50473",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=50473 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"50473\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.031
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance wrongname | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0401 provider.unavailable instance `wrongname`: GET /version: unavailable [tls]: certificate is not valid for the endpoint host name\n",
+  "seconds": 0.09
+ },
+ {
+  "label": "grant localhost:32891",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=32891 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"32891\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.025
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance plain | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0401 provider.unavailable instance `plain`: GET /version: unavailable [tls]: peer does not speak TLS correctly (plaintext or wrong protocol?)\n",
+  "seconds": 0.069
+ }
+]

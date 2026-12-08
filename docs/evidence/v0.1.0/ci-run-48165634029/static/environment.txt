@@ -1,0 +1,5 @@
+revision: 0066952f4ad64575aa7426e22fcf5dfed660f01e
+stages: tools spec-freeze fmt clippy test lockfile deny audit
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+wasi-sdk: 34.0 sha256 b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus

@@ -62,7 +62,7 @@ Installation grants read access to the three paths above and nothing else. It gr
 
 Never grant `network.connect` without both `hosts` and `ports`, and never use `set permission … pve-api --decision allow` without both scopes.
 
-**Known limitation (Ono v0.8.0 and v0.9.1):** Ono keeps only one network grant for the package at a time — a new grant (explicit or interactive "always") replaces the previous one. With several instances, grant the endpoint of the instance you are about to read before switching (core dependency C-12).
+**Known limitation (Ono v0.8.0 and v0.9.1):** Ono keeps only one network grant for the package at a time — a new grant (explicit or interactive "always") replaces the previous one. With several instances, grant the endpoint of the instance you are about to read before switching (core dependency C-12). Re-granting one endpoint at a time is a workaround for this Ono limitation, not the intended behaviour: unattended scripts cannot read several instances, and v0.1.0 will not be released until Ono supports several exact grants.
 
 The package shows as `degraded` ("network.connect not granted") until an endpoint is granted; that is expected.
 
@@ -96,13 +96,14 @@ Every record carries `instance`, `native_kind`, `locator`, `backend`, `source_ro
 | `provider.unsupported … PVE N` | PVE major other than 8 or 9 | — |
 | `provider.inconclusive … row(s) omitted` | Some rows were invalid; the valid ones were emitted with `coverage: partial` | Usually a PVE data issue; see `diagnostics` |
 | `provider.schema_violation` | The answer was malformed or larger than 16 MiB | — |
+| `runtime.trap` / `runtime.memory_limit` | The package's component stopped (for example at its memory ceiling); the shell keeps working | Run `load plugin io.github.godspeed-you.proxmox` or start a new session; until then, reads of this package are refused although `get plugin` still shows `enabled` (core C-18) |
 
 ## 6. Security notes
 
 - Enforced by Ono's broker: which host/port the package may connect to and which files it may read. **Enforced only by the package's own code:** GET-only, the route allowlist, TLS verification. Ono cannot see HTTP methods.
 - The token is read into the package's memory for each request; Ono (v0.8.0, v0.9.1) has no credential mediation (core C-04). Protect the token file (0600) and keep the token audit-only.
 - Proxmox names, notes and tags are treated as data and passed through unchanged.
-- Use **Ono 0.9.1 or later** (within 0.9.x). Ono v0.8.0 and v0.9.0 have security findings about network grant scopes that v0.9.1 fixes; the package cannot detect the shell version itself, so the minimum is your responsibility. On any version, grant exactly one host and port as described above.
+- Use **Ono 0.9.1 or later** (within 0.9.x). Ono v0.8.0 and v0.9.0 have security findings about network grant scopes that v0.9.1 fixes; neither the package nor its manifest can detect or refuse an older shell (core C-17), so older versions will install and run it — the minimum is your responsibility, and it also applies after a downgrade. On any version, grant exactly one host and port as described above.
 
 ## 7. Verifying a release (when published)
 

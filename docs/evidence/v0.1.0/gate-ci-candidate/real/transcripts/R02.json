@@ -1,0 +1,74 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.114
+ },
+ {
+  "label": "grant localhost:38509",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=38509 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"38509\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.031
+ },
+ {
+  "label": "local-pvesh backend",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0402 provider.unsupported ~/.config/ono-proxmox/instances.toml: instance `lab9`: backend `local-pvesh` is not supported by this release (deferred; only `https-api`)\n",
+  "seconds": 0.055
+ },
+ {
+  "label": "remote-pvesh backend",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0402 provider.unsupported ~/.config/ono-proxmox/instances.toml: instance `lab9`: backend `remote-pvesh` is not supported by this release (deferred; only `https-api`)\n",
+  "seconds": 0.052
+ },
+ {
+  "label": "missing backend",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0201 type.mismatch ~/.config/ono-proxmox/instances.toml: instance `lab9`: missing key `backend`\n",
+  "seconds": 0.053
+ },
+ {
+  "label": "unknown key holding a secret",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0202 type.unknown_field ~/.config/ono-proxmox/instances.toml: instance `lab9`: unknown key `token`\n",
+  "seconds": 0.051
+ },
+ {
+  "label": "http endpoint",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0201 type.mismatch ~/.config/ono-proxmox/instances.toml: instance `lab9`: invalid `endpoint`: must start with https://\n",
+  "seconds": 0.051
+ },
+ {
+  "label": "endpoint with userinfo",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0201 type.mismatch ~/.config/ono-proxmox/instances.toml: instance `lab9`: invalid `endpoint`: must not contain user information\n",
+  "seconds": 0.052
+ },
+ {
+  "label": "bad format",
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0201 type.mismatch ~/.config/ono-proxmox/instances.toml: `format` must be \"ono-proxmox-instances/1\"\n",
+  "seconds": 0.051
+ }
+]

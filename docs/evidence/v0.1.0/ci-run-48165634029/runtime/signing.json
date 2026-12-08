@@ -1,0 +1,244 @@
+{
+ "results": [
+  {
+   "case": "S01",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "signed with an ephemeral key; unenrolled publisher is `unknown`, not trusted",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "kuang-sign sign succeeds"
+    },
+    {
+     "ok": true,
+     "check": "kuang-sign verify accepts the package"
+    },
+    {
+     "ok": true,
+     "check": "keygen printed an ed25519 public key"
+    },
+    {
+     "ok": true,
+     "check": "kuang-sign digest gives the catalog digest"
+    },
+    {
+     "ok": true,
+     "check": "unenrolled key: signature valid, trust unknown (got valid/unknown)"
+    }
+   ]
+  },
+  {
+   "case": "S02",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "enrolled key: verified, trusted, installed",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "enrolled key: signature valid, trust user-trusted (got valid/user-trusted/unknown)"
+    },
+    {
+     "ok": true,
+     "check": "no blocking failures"
+    },
+    {
+     "ok": true,
+     "check": "trusted package installs"
+    },
+    {
+     "ok": true,
+     "check": "installed record: trust verified, content digest recorded ([{\"trust\":\"verified\",\"integrity\":\"sha256:1b1963289370e1977e5b897a0cf8fd7d94fd44594e9b479ab4e3de12878cc885\"}])"
+    }
+   ]
+  },
+  {
+   "case": "S03",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "a file changed after signing is detected and refused",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "verify reports integrity/signature invalid (got unknown/invalid)"
+    },
+    {
+     "ok": true,
+     "check": "verify lists blocking failures"
+    },
+    {
+     "ok": true,
+     "check": "install refused"
+    }
+   ]
+  },
+  {
+   "case": "S04",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "signed with a key that is not the enrolled one",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "not trusted (got unknown)"
+    }
+   ]
+  },
+  {
+   "case": "S05",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "a revoked key is untrusted and blocks installation",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "trust untrusted (got untrusted)"
+    },
+    {
+     "ok": true,
+     "check": "install refused"
+    }
+   ]
+  },
+  {
+   "case": "S06",
+   "gates": [
+    "F-G11"
+   ],
+   "tier": "real",
+   "title": "remove plugin removes the package",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "remove succeeds"
+    },
+    {
+     "ok": true,
+     "check": "package no longer installed"
+    }
+   ]
+  }
+ ],
+ "transcript": [
+  {
+   "label": null,
+   "script": "verify plugin path:$WORK/good/proxmox | to json",
+   "exit": 0,
+   "stdout": "[{\"package\":\"io.github.godspeed-you.proxmox\",\"source\":\"path:$WORK/good/proxmox\",\"integrity\":\"unknown\",\"signature\":\"valid\",\"publisher\":\"io.github.godspeed-you\",\"key\":\"ed25519:c6c2f05af253998f9c4e0c868fb8c2ae155cdef4467a693cdc3bcf418871bc15\",\"trust\":\"unknown\",\"transparency\":\"unknown\",\"compatibility\":\"compatible\",\"manifest\":\"valid\",\"runtime\":\"isolated-component\",\"blocking_failures\":[],\"warnings\":[\"transparency: unknown\",\"trust: unknown, no trust store enrols this key for this publisher\",\"integrity: unknown, no hash was recorded\"],\"verified_at\":\"2026-12-08T21:33:52.94717529Z\"}]\n",
+   "stderr": "",
+   "seconds": 0.013
+  },
+  {
+   "label": null,
+   "script": "verify plugin path:$WORK/good/proxmox | to json",
+   "exit": 0,
+   "stdout": "[{\"package\":\"io.github.godspeed-you.proxmox\",\"source\":\"path:$WORK/good/proxmox\",\"integrity\":\"unknown\",\"signature\":\"valid\",\"publisher\":\"io.github.godspeed-you\",\"key\":\"ed25519:c6c2f05af253998f9c4e0c868fb8c2ae155cdef4467a693cdc3bcf418871bc15\",\"trust\":\"user-trusted\",\"transparency\":\"unknown\",\"compatibility\":\"compatible\",\"manifest\":\"valid\",\"runtime\":\"isolated-component\",\"blocking_failures\":[],\"warnings\":[\"transparency: unknown\",\"integrity: unknown, no hash was recorded\"],\"verified_at\":\"2026-12-08T21:33:52.960238033Z\"}]\n",
+   "stderr": "",
+   "seconds": 0.012
+  },
+  {
+   "label": null,
+   "script": "install plugin path:$WORK/good/proxmox --confirm | select status | to json",
+   "exit": 0,
+   "stdout": "[{\"status\":\"success\"}]\n",
+   "stderr": "",
+   "seconds": 0.596
+  },
+  {
+   "label": null,
+   "script": "get plugin | where id == \"io.github.godspeed-you.proxmox\" | select trust integrity | to json",
+   "exit": 0,
+   "stdout": "[{\"trust\":\"verified\",\"integrity\":\"sha256:1b1963289370e1977e5b897a0cf8fd7d94fd44594e9b479ab4e3de12878cc885\"}]\n",
+   "stderr": "",
+   "seconds": 0.016
+  },
+  {
+   "label": null,
+   "script": "verify plugin path:$WORK/tampered/proxmox | to json",
+   "exit": 1,
+   "stdout": "[{\"package\":\"io.github.godspeed-you.proxmox\",\"source\":\"path:$WORK/tampered/proxmox\",\"integrity\":\"unknown\",\"signature\":\"invalid\",\"publisher\":null,\"key\":\"ed25519:c6c2f05af253998f9c4e0c868fb8c2ae155cdef4467a693cdc3bcf418871bc15\",\"trust\":\"unknown\",\"transparency\":\"unknown\",\"compatibility\":\"compatible\",\"manifest\":\"valid\",\"runtime\":\"isolated-component\",\"blocking_failures\":[\"signature\"],\"warnings\":[\"transparency: unknown\",\"signature: invalid\",\"integrity: unknown, no hash was recorded\"],\"verified_at\":\"2026-12-08T21:33:53.58969374Z\"}]\n",
+   "stderr": "ono: error: Ono-Sendai-K11004 package.signature_invalid `contributions/targets.yaml` is not the file that was signed\n",
+   "seconds": 0.014
+  },
+  {
+   "label": null,
+   "script": "remove plugin io.github.godspeed-you.proxmox",
+   "exit": 0,
+   "stdout": "TARGET                             OPERATION          STATUS   CHANGED  DURATION\nono.plugin/2[io.github.godspee...  ono.plugin.remove  success  true          5ms\n",
+   "stderr": "",
+   "seconds": 0.018
+  },
+  {
+   "label": null,
+   "script": "install plugin path:$WORK/tampered/proxmox --confirm | select status | to json",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "ono: error: Ono-Sendai-K11004 package.signature_invalid `contributions/targets.yaml` is not the file that was signed\n",
+   "seconds": 0.015
+  },
+  {
+   "label": null,
+   "script": "verify plugin path:$WORK/other/proxmox | to json",
+   "exit": 0,
+   "stdout": "[{\"package\":\"io.github.godspeed-you.proxmox\",\"source\":\"path:$WORK/other/proxmox\",\"integrity\":\"unknown\",\"signature\":\"valid\",\"publisher\":\"io.github.godspeed-you\",\"key\":\"ed25519:d7b6a3d7f668049d644e3ae200b4398a91712003a5be8b2f89d31f5bfb4fb09e\",\"trust\":\"unknown\",\"transparency\":\"unknown\",\"compatibility\":\"compatible\",\"manifest\":\"valid\",\"runtime\":\"isolated-component\",\"blocking_failures\":[],\"warnings\":[\"transparency: unknown\",\"trust: unknown, no trust store enrols this key for this publisher\",\"integrity: unknown, no hash was recorded\"],\"verified_at\":\"2026-12-08T21:33:53.638085911Z\"}]\n",
+   "stderr": "",
+   "seconds": 0.012
+  },
+  {
+   "label": null,
+   "script": "verify plugin path:$WORK/good/proxmox | to json",
+   "exit": 1,
+   "stdout": "[{\"package\":\"io.github.godspeed-you.proxmox\",\"source\":\"path:$WORK/good/proxmox\",\"integrity\":\"unknown\",\"signature\":\"valid\",\"publisher\":\"io.github.godspeed-you\",\"key\":\"ed25519:c6c2f05af253998f9c4e0c868fb8c2ae155cdef4467a693cdc3bcf418871bc15\",\"trust\":\"untrusted\",\"transparency\":\"unknown\",\"compatibility\":\"compatible\",\"manifest\":\"valid\",\"runtime\":\"isolated-component\",\"blocking_failures\":[\"publisher\"],\"warnings\":[\"transparency: unknown\",\"integrity: unknown, no hash was recorded\"],\"verified_at\":\"2026-12-08T21:33:53.650311315Z\"}]\n",
+   "stderr": "ono: error: Ono-Sendai-K11005 publisher.untrusted the key that signed `io.github.godspeed-you.proxmox` is revoked in a trust store\n  help: `verify plugin` names the key; remove its `revoked` entry to accept it again (spec \u00a731.36)\n",
+   "seconds": 0.012
+  },
+  {
+   "label": null,
+   "script": "install plugin path:$WORK/good/proxmox --confirm | select status | to json",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "ono: error: Ono-Sendai-K11005 publisher.untrusted the key that signed `io.github.godspeed-you.proxmox` is revoked in a trust store\n  help: `verify plugin` names the key; remove its `revoked` entry to accept it again (spec \u00a731.36)\n",
+   "seconds": 0.014
+  },
+  {
+   "label": null,
+   "script": "install plugin path:$WORK/good/proxmox --confirm",
+   "exit": 0,
+   "stdout": "TARGET                            OPERATION           STATUS   CHANGED  DURATION\nono.plugin/2[io.github.godspe...  ono.plugin.install  success  true        607ms\n",
+   "stderr": "",
+   "seconds": 0.619
+  },
+  {
+   "label": null,
+   "script": "remove plugin io.github.godspeed-you.proxmox | to json",
+   "exit": 0,
+   "stdout": "[{\"target\":\"ono.plugin/2[io.github.godspeed-you.proxmox, 0.1.0] installed\",\"operation\":\"ono.plugin.remove\",\"status\":\"success\",\"changed\":true,\"message\":null,\"error\":null,\"duration\":\"5531721ns\"}]\n",
+   "stderr": "",
+   "seconds": 0.018
+  },
+  {
+   "label": null,
+   "script": "get plugin | where id == \"io.github.godspeed-you.proxmox\" | count | to json",
+   "exit": 0,
+   "stdout": "[0]\n",
+   "stderr": "",
+   "seconds": 0.011
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.2
+ },
+ {
+  "label": "grant localhost:47043",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=47043 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"47043\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.032
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4950]\n",
+  "stderr": "",
+  "seconds": 0.907
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4950]\n",
+  "stderr": "",
+  "seconds": 0.931
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4950]\n",
+  "stderr": "",
+  "seconds": 0.938
+ },
+ {
+  "label": null,
+  "script": "load plugin io.github.godspeed-you.proxmox; get pve-vm --instance lab9 | count; get plugin | where id == \"io.github.godspeed-you.proxmox\" | select memory | to json",
+  "exit": 0,
+  "stdout": "loaded io.github.godspeed-you.proxmox (loaded): no commands contributed\nVALUE\n4950\n[{\"memory\":9371648}]\n",
+  "stderr": "",
+  "seconds": 0.941
+ }
+]

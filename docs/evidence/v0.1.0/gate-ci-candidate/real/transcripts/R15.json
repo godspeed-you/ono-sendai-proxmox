@@ -1,0 +1,26 @@
+[
+ {
+  "label": "install variant",
+  "script": "install plugin path:$WORK/ono-proxmox-r15.nlety37s/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.289
+ },
+ {
+  "label": "grant localhost:42933",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=42933 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"42933\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.033
+ },
+ {
+  "label": null,
+  "script": "load plugin io.github.godspeed-you.proxmox; try { get pve-storage --instance big | count | to json } catch e { $e | select name | to json }; get process | take 1 | count | to json; grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=48659 --duration session | count | to json; try { get pve-cluster --instance lab9 | count | to json } catch e { $e | select name | to json }; load plugin io.github.godspeed-you.proxmox; try { get pve-cluster --instance lab9 | count | to json } catch e { $e | select name | to json }",
+  "exit": 0,
+  "stdout": "loaded io.github.godspeed-you.proxmox (loaded): no commands contributed\n[{\"name\":\"runtime.trap\"}]\n[1]\n[1]\n[{\"name\":\"runtime.trap\"}]\nloaded io.github.godspeed-you.proxmox (loaded): no commands contributed\n[1]\n",
+  "stderr": "",
+  "seconds": 0.539
+ }
+]

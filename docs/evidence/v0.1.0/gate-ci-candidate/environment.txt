@@ -1,0 +1,8 @@
+revision: 0066952f4ad64575aa7426e22fcf5dfed660f01e (dirty)
+stages: tools spec-freeze fmt clippy test lockfile deny audit build repro core-release real signing contract min-version
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+wasi-sdk: 34.0 sha256 b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
+host: Linux 7.0.0-44-generic x86_64, 4 cpus
+ono: ono 0.9.1 sha256 ed847347bab2889ff22fc1a23223680d4927c9a12ce774ae1d9ad6d3254de746
+ono provenance: the verified 0.9.1 release (core-release stage)
+kuang-sign: sha256 3abb34c6ee8301f1ff5074fdfc3763282046be87ec96d2d61022b658594f493f

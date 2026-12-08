@@ -1,0 +1,42 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.225
+ },
+ {
+  "label": "grant localhost:44225",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=44225 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"44225\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.033
+ },
+ {
+  "label": null,
+  "script": "load plugin io.github.godspeed-you.proxmox; get pve-vm --instance lab9 | count | to json; get plugin | where id == \"io.github.godspeed-you.proxmox\" | select state memory restart_count | to json",
+  "exit": 0,
+  "stdout": "loaded io.github.godspeed-you.proxmox (loaded): no commands contributed\n[96000]\n[{\"state\":\"loaded\",\"memory\":114098176,\"restart_count\":0}]\n",
+  "stderr": "",
+  "seconds": 15.801
+ },
+ {
+  "label": "grant localhost:41515",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=41515 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"41515\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.035
+ },
+ {
+  "label": null,
+  "script": "load plugin io.github.godspeed-you.proxmox; try { get pve-vm --instance lab9 | count | to json } catch e { $e | select name message | to json }; get plugin | where id == \"io.github.godspeed-you.proxmox\" | select state restart_count | to json",
+  "exit": 0,
+  "stdout": "loaded io.github.godspeed-you.proxmox (loaded): no commands contributed\n[{\"name\":\"provider.schema_violation\",\"message\":\"instance `lab9`: GET /cluster/resources: unusable answer: answer exceeds 16 MiB\"}]\n[{\"state\":\"loaded\",\"restart_count\":0}]\n",
+  "stderr": "",
+  "seconds": 0.165
+ }
+]

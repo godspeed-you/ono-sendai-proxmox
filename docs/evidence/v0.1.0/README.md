@@ -1,6 +1,47 @@
 # v0.1.0 evidence
 
-Two baselines (ADR-0017, ADR-0023). The **release baseline** (Ono v0.9.1) section below is current; the development-baseline section that follows is kept as recorded on 2026-12-07. Neither is a release: no live Proxmox test has run.
+Two baselines (ADR-0017, ADR-0023). The **integration-candidate hardening and CI** section below is current; the release-baseline section and the development-baseline section that follow are kept as recorded. None is a release: no live Proxmox test has run.
+
+## Integration candidate hardening and CI — Ono v0.9.1 (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Revision tested | local gate: `0066952f4ad64575aa7426e22fcf5dfed660f01e` with uncommitted documentation only (`gate-ci-candidate/working-tree-at-run.txt`); CI: run [48165634029](https://github.com/godspeed-you/ono-sendai-proxmox/actions/runs/48165634029) on `0066952`, and run 48163571668 on `b653468` (before the path remapping) |
+| Ono runtime | 0.9.1 release (`ono_0.9.1_amd64.deb`, Sigstore and provenance verified in every run), binary sha256 `ed847347…e746` |
+| Core test host | `ono-kuang-testhost` at tag `v0.9.1` (`16037606`), `tests/contract/` (own lockfile) |
+| Component | sha256 `0bbe80f459bd79b9e1a2132e912c04624632386fccbc7bb61744de9b5a9ec003`, 1,499,505 bytes — identical in the local gate (two clean target dirs), in CI (GitHub-hosted runner) and in a build from a different checkout path and `CARGO_HOME`; no builder path embedded |
+| Proxmox | **none contacted**; local fixture servers only |
+| Local command | `cargo clean`; `scripts/gate.sh docs/evidence/v0.1.0/gate-ci-candidate` — all 15 stages and `evidence-sanitized` PASS (53 native tests, 15/15 real cases, 6/6 signing, 8/8 contract, C-17 probe as recorded) |
+| CI | `.github/workflows/ci.yml`: static, build, runtime and summary jobs all `success` in both runs; sanitized copies in `ci-run-48165634029/`; the summary states "Acceptance coverage: not complete" |
+
+New in this run:
+
+- **Contract tier (first run).** c01 load under the `wasm` tier, five targets, no commands, handshake = on-disk contributions, no file or network use at load; c02 exact grant → typed records over TLS, GET only, audit `network.connect` success, canary absent from audit and logs; c03 no grant → `permission.required`, zero connections; c04 other port, other host and a hosts-only grant refused by the broker with zero connections; c05 JIT consent asks once with exact `hosts`/`ports` scope, a refusal connects nowhere; c06 file reads only below `.config/ono-proxmox/`; c07 cancelling a stalled read ends it promptly; c08 a 12 MB answer under a 16 MiB `memory_max` stops the component (`runtime.trap`), the host survives, a fresh load answers.
+- **Hardening tests (native).** Nesting at the depth limit, 62 / 10k / 1M levels refused as too deep, brackets inside strings accepted; truncated, trailing-garbage, NaN, invalid UTF-8, lone surrogate, empty and HTML bodies → `InvalidJson`, no records; truncated Content-Length and chunked bodies, oversized chunks; 100,000-row inventory read completely; token secret only in the request, error bodies echoing it never reach errors; hostile text (ANSI/OSC 8, NUL, bidi, zero-width, path-like, 1 MiB) passed through unchanged, never used as route or path.
+- **Real tier R14/R15.** R14: 96,000 rows / 15.38 MiB read within `memory_max` (114.1 MB); a > 16 MiB answer refused, package stays loaded. R15 (F-G01 crash isolation): a variant with `memory_max: 16MiB` traps on a large answer; `get process` keeps working; the package refuses reads until `load plugin`, then answers (C-18).
+- **C-17 probe.** `min-version-0.8.0.json`, `min-version-0.9.0.json`: older hosts install and run the package; downgrade keeps answering; unknown `compatibility` field refused by all hosts; `ono_language: ">=99"` accepted by all; `kuang_api: ">=11.4 <12"` refused by all. `c17_minimum_version_enforceable: false`, no change from the recorded behaviour.
+- **Builder independence.** CI run 48163571668 built `09456ca5…` while the local build gave `6e6dd93a…`: rustc embedded `$CARGO_HOME` source paths (a home directory) in panic locations. Fixed in `0066952` (`scripts/env.sh` remaps them; the repro stage fails on an embedded home path). Earlier recorded component digests are builder-specific; component code is unchanged. The test tool `kuang-sign` (built from core) still differs between machines for the same reason; it is not a deliverable.
+
+| Gate | Result | Status |
+|---|---|---|
+| F-G00 | as release baseline | **PASS** (review) |
+| F-G01 | contract PASS (c01, c06, c08); real PASS (R01, R15) | **PASS** (release baseline) |
+| F-G02 | fixture and real PASS; C-12 unchanged (integration and release blocker, D-13); live BLOCKED | **BLOCKED** (C-12, lab) |
+| F-G03 | fixture and real PASS; contract c02/c04 PASS; live BLOCKED | **BLOCKED** (lab) |
+| F-G04 | contract PASS (c02–c06); real PASS (R07, R08); live BLOCKED | **BLOCKED** (lab) |
+| F-G05 | unit/fixture/real PASS; live BLOCKED | **BLOCKED** (lab) |
+| F-G06 | fixture/real PASS, hardening tests PASS; live BLOCKED | **BLOCKED** (lab) |
+| F-G07 | fixture/real PASS | **PASS** |
+| F-G08 | 10,000 rows 0.907 / 0.931 / 0.938 s locally, 0.510 / 0.519 / 0.506 s on CI (incl. ono start-up); 9.4 MB component memory; 15.38 MiB answer at 114.1 MB; cancellation (fixture, contract c07); **TCP connect ≤ 5 s not enforceable** (C-15, D-12: kept) | **FAIL** (C-15) |
+| F-G09 | real PASS (R13); live BLOCKED | **BLOCKED** (lab) |
+| F-G10 | live only | **BLOCKED** (lab) |
+| F-G11 | CI tier PASS (two runs, pinned actions and tools, verified Ono release, ephemeral signing S01–S06); real PASS | **PASS** |
+| F-G12 | gate set re-run on the release baseline incl. contract and CI; open: F-G08 FAIL, lab, C-12/C-15/C-17 | **BLOCKED** |
+| F-G13 | unit/real PASS | **PASS** |
+| F-G14 | fixture/real PASS, hardening tests PASS; live BLOCKED | **BLOCKED** (lab) |
+| F-G15 | release entries C-12, C-15, C-17 unresolved by core; D-04, D-10, authorization | **BLOCKED** |
+
+Measurements (identified machine: 4 CPUs i7-6600U, 19 GiB RAM, Linux 7.0, ZFS): full gate from clean target directories 13 min 40 s wall, 1.64 GB peak RSS (now including the contract tier's wasmtime build and the C-17 probe); CI: 6–7 min wall per run on 4-CPU GitHub-hosted runners. Resources in `gate-ci-candidate/resources.log`.
 
 ## Release baseline — Ono v0.9.1 (2026-12-08)
 

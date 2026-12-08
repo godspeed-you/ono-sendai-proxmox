@@ -1,0 +1,10 @@
+ docs/COMPATIBILITY.md             |  6 ++++--
+ docs/TESTING.md                   |  6 ++++++
+ docs/USER-GUIDE.md                |  5 +++--
+ docs/releases/v0.1.0-candidate.md | 14 +++++++++-----
+ 4 files changed, 22 insertions(+), 9 deletions(-)
+ M docs/COMPATIBILITY.md
+ M docs/TESTING.md
+ M docs/USER-GUIDE.md
+ M docs/releases/v0.1.0-candidate.md
+?? docs/evidence/v0.1.0/gate-ci-candidate/

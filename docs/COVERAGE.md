@@ -1,6 +1,6 @@
 # Coverage ledger
 
-No implementation exists. The following are intended release scopes, not support claims. Feasibility spikes (2026-12-07) are not coverage evidence.
+The v0.1.0 integration candidate exists (unreleased). The family table lists intended release scopes, not support claims. Feasibility spikes (2026-12-07) are not coverage evidence.
 
 | Family | Discovery | Graph | Live | Mutate | Backends |
 |---|---|---|---|---|---|
@@ -13,34 +13,47 @@ No implementation exists. The following are intended release scopes, not support
 | Pools/HA/firewall/SDN | unspecified | unspecified | unspecified | unspecified | — |
 | Cross-system identity | future v0.6 | future | future | n/a | — |
 
-## v0.1.0 acceptance status (release baseline Ono v0.9.1, implementation `2fa46a4`)
+## v0.1.0 acceptance status (integration candidate on Ono v0.9.1, revision `0066952`, 2026-12-08)
 
-Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/README.md). Statuses are from the gate run on the released Ono v0.9.1 binary (ADR-0023); the development-baseline results (Ono v0.8.0) are kept in the same file.
+Details, tiers and evidence: [docs/evidence/v0.1.0/README.md](evidence/v0.1.0/README.md) (section "Integration candidate hardening and CI"). Statuses come from the full local gate and two CI runs on the released Ono v0.9.1 (ADR-0023). A passing local or CI run is **not** complete acceptance coverage: the live tier, owner reviews and the core release blockers remain.
 
 | Gate | Status | Reason if not PASS |
 |---|---|---|
 | F-G00 | PASS | — (review; core artifacts verified, O-07) |
-| F-G01 | NOT RUN | contract tier not run (real tier PASS) |
-| F-G02 | BLOCKED | core C-12 (O-10 negative, unchanged on v0.9.1); lab |
-| F-G03 | BLOCKED | lab (fixture and real PASS; contract NOT RUN) |
-| F-G04 | BLOCKED | lab (real PASS; contract NOT RUN) |
+| F-G01 | PASS | — (contract c01/c06/c08 and real R01/R15) |
+| F-G02 | BLOCKED | core C-12 (integration and release blocker, D-13); lab |
+| F-G03 | BLOCKED | lab (fixture, real and contract PASS) |
+| F-G04 | BLOCKED | lab (contract and real PASS) |
 | F-G05 | BLOCKED | lab (unit, fixture, real PASS) |
-| F-G06 | BLOCKED | lab (fixture, real PASS) |
+| F-G06 | BLOCKED | lab (fixture, real, hardening PASS) |
 | F-G07 | PASS | — |
-| F-G08 | FAIL | connect budget ≤ 5 s not enforceable (C-15, D-12); all other budgets met |
+| F-G08 | FAIL | connect budget ≤ 5 s not enforceable (C-15; D-12 keeps F10); all other budgets met |
 | F-G09 | BLOCKED | lab (real PASS) |
 | F-G10 | BLOCKED | lab |
-| F-G11 | NOT RUN | CI tier (all local checks and signing PASS) |
-| F-G12 | BLOCKED | gate set re-run on v0.9.1 done; F-G08 FAIL, lab, contract and CI tiers open |
+| F-G11 | PASS | — (CI tier: runs 48163571668 and 48165634029; real signing) |
+| F-G12 | BLOCKED | F-G08 FAIL; lab; C-12, C-15, C-17 |
 | F-G13 | PASS | — |
-| F-G14 | BLOCKED | lab (fixture, real PASS) |
-| F-G15 | BLOCKED | D-04, D-10, D-12, authorization (C-07 resolved in v0.9.1) |
+| F-G14 | BLOCKED | lab (fixture, real, hardening PASS) |
+| F-G15 | BLOCKED | Release entries C-12, C-15, C-17 unresolved by core; D-04, D-10, authorization |
 
-Requirement implementation (F01–F16): all implemented in code with tests, except F10's connect budget (C-15) and the coexisting multi-instance grants of F02 (core C-12, documented sequential workaround).
+Requirement implementation (F01–F16): all implemented in code with tests, except F10's connect budget (C-15) and the coexisting multi-instance grants of F02 (core C-12; sequential re-authorization is a documented limitation, not a replacement). The minimum Ono version is documented but not enforceable (C-17).
+
+### Hardening coverage (2026-12-08)
+
+| Area | Tests | Tier |
+|---|---|---|
+| Large valid responses | 100,000-row inventory (native); 96,000 rows / 15.38 MiB within `memory_max` (R14) | fixture, real |
+| Deeply nested and malformed JSON | depth limit, 62/10k/1M levels, truncated, trailing garbage, NaN, invalid UTF-8, lone surrogate, empty, HTML, duplicate member, mistyped/out-of-range VMIDs | fixture |
+| Response and memory limits | > 16 MiB refused, oversized chunk refused (native, R14); component memory ceiling → `runtime.trap` (c08, R15) | fixture, contract, real |
+| Partial responses | truncated Content-Length and chunked bodies; partial rows → `coverage: partial` | fixture, real |
+| Cancellation and timeouts | stalled server cancelled promptly (c07); deadlines (native); connect budget not enforceable (C-15) | fixture, contract |
+| Credential redaction | token only in the request; error bodies echoing the token never reach errors; canary absent from audit and logs (c02, R08) | fixture, contract, real |
+| Untrusted provider text | ANSI/OSC 8, NUL, bidi, zero-width, path-like, 1 MiB texts passed through unchanged; never route or path | fixture, real |
+| Session survival after component failure | unrelated commands work; recovery by `load plugin` or new session (R15, c08; C-18) | contract, real |
 
 ## Guideline and profile traceability (PSG-070)
 
-Against KUANG/11 Plugin Specification Guidelines 0.2.0 and Conformance Profiles 0.2.0 at core `b4e0f2f9`; updated for the final v0.1.0 specification candidate (2026-12-07). Profiles: PVD applies; EXE, ANA, VIS, AUT, AIM do not apply to v0.1/v0.2 ([PLUGIN-SPECIFICATION](specs/PLUGIN-SPECIFICATION.md) §3). "Spec" = specification readiness of the row (Defined / Partial / Blocked); every evidence status is NOT RUN.
+Against KUANG/11 Plugin Specification Guidelines 0.2.0 and Conformance Profiles 0.2.0 at core `b4e0f2f9`; updated for the final v0.1.0 specification candidate (2026-12-07). Profiles: PVD applies; EXE, ANA, VIS, AUT, AIM do not apply to v0.1/v0.2 ([PLUGIN-SPECIFICATION](specs/PLUGIN-SPECIFICATION.md) §3). "Spec" = specification readiness of the row (Defined / Partial / Blocked); evidence status per gate is in the acceptance table above.
 
 | ID | Applicability | Spec section / requirement | Release | Required evidence | Spec |
 |---|---|---|---|---|---|

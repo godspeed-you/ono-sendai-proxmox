@@ -1,0 +1,78 @@
+{
+ "hosts": {
+  "new": "ono 0.9.1",
+  "old": "ono 0.8.0"
+ },
+ "old_host_install": {
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]",
+  "stderr": ""
+ },
+ "old_host_read": {
+  "exit": 0,
+  "stdout": "[4]",
+  "stderr": ""
+ },
+ "downgrade_install_on_new": {
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]",
+  "stderr": ""
+ },
+ "downgrade_read_on_new": {
+  "exit": 0,
+  "stdout": "[4]",
+  "stderr": ""
+ },
+ "downgrade_read_on_old": {
+  "exit": 0,
+  "stdout": "[4]",
+  "stderr": ""
+ },
+ "downgrade_plugin_on_old": {
+  "exit": 0,
+  "stdout": "[{\"state\":\"installed\",\"version\":\"0.1.0\"}]",
+  "stderr": ""
+ },
+ "downgrade_reinstall_on_old": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0303 io.already_exists `io.github.godspeed-you.proxmox` 0.1.0 is already installed"
+ },
+ "downgrade_read_on_old_after_reinstall": {
+  "exit": 0,
+  "stdout": "[4]",
+  "stderr": ""
+ },
+ "variant_unknown_field_new": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0403 provider.schema_violation $VARIANT/proxmox holds a package that does not validate: package.invalid: not a valid kuang-package/1 manifest: compatibility: unknown field `minimum_host_release`, expected one of `kuang_api`, `ono_language`, `value_pro"
+ },
+ "variant_unknown_field_old": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0403 provider.schema_violation $VARIANT/proxmox holds a package that does not validate: package.invalid: not a valid kuang-package/1 manifest: compatibility: unknown field `minimum_host_release`, expected one of `kuang_api`, `ono_language`, `value_pro"
+ },
+ "variant_ono_language_99_new": {
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]",
+  "stderr": ""
+ },
+ "variant_ono_language_99_old": {
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]",
+  "stderr": ""
+ },
+ "variant_kuang_api_11_4_new": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11002 package.incompatible the package requires kuang-host `>=11.4 <12`, this host is `11.3`"
+ },
+ "variant_kuang_api_11_4_old": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-K11002 package.incompatible the package requires kuang-host `>=11.4 <12`, this host is `11.3`"
+ },
+ "c17_minimum_version_enforceable": false,
+ "changed_since_recorded": []
+}

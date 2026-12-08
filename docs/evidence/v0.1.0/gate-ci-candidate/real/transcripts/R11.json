@@ -1,0 +1,82 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.234
+ },
+ {
+  "label": "grant localhost:60313",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=60313 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"60313\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.032
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "[{\"instance\":\"lab9\",\"native_kind\":\"qemu\",\"locator\":\"qemu/9100\",\"backend\":\"https-api\",\"source_route\":\"GET /cluster/resources\",\"observed_at\":\"2026-12-08T21:39:15.621375809Z\",\"coverage\":\"partial\",\"identity_assurance\":\"locator-only\",\"diagnostics\":[\"field `template`: not 0, 1 or a boolean; reported as null\"],\"vmid\":9100,\"node\":\"pve9-a\",\"name\":\"ok\",\"status\":\"running\",\"template\":null,\"cpu_usage\":null,\"cpu_limit\":null,\"memory_used\":null,\"memory_limit\":null,\"disk_limit\":null,\"uptime\":null,\"tags\":null}]\n",
+  "stderr": "ono: error: Ono-Sendai-E0404 provider.inconclusive instance `lab9`: 3 row(s) omitted (guest row without a valid `node`; duplicate locator in one answer); the answer is partial\n",
+  "seconds": 0.096
+ },
+ {
+  "label": "grant localhost:52711",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=52711 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"52711\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.025
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[0]\n",
+  "stderr": "",
+  "seconds": 0.092
+ },
+ {
+  "label": null,
+  "script": "get pve-cluster --instance lab9 | select mode cluster_status_access vms_visible coverage | to json",
+  "exit": 0,
+  "stdout": "[{\"mode\":\"unknown\",\"cluster_status_access\":\"denied\",\"vms_visible\":0,\"coverage\":\"visible-to-credential\"}]\n",
+  "stderr": "",
+  "seconds": 0.111
+ },
+ {
+  "label": "grant localhost:38667",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=38667 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"38667\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.023
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4]\n",
+  "stderr": "",
+  "seconds": 0.095
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[3]\n",
+  "stderr": "",
+  "seconds": 0.092
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0401 provider.unavailable instance `lab9`: GET /cluster/resources: unavailable [server]: server error\n",
+  "seconds": 0.109
+ }
+]

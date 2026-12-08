@@ -1,0 +1,715 @@
+{
+ "ono": "ono",
+ "package": "proxmox",
+ "measurements": {
+  "scale_seconds_3_runs_incl_ono_startup": [
+   0.907,
+   0.931,
+   0.938
+  ],
+  "component_memory_bytes_after_scale_read": 9371648,
+  "answer_15_38_mib_memory_bytes": 114098176
+ },
+ "cases": [
+  {
+   "case": "R01",
+   "gates": [
+    "F-G01"
+   ],
+   "title": "manifest accepted; wasm tier; five targets, no commands; install and load contact nothing",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "install plugin path: --confirm succeeds"
+    },
+    {
+     "ok": true,
+     "check": "execution_tier is wasm"
+    },
+    {
+     "ok": true,
+     "check": "the package contributes no commands"
+    },
+    {
+     "ok": true,
+     "check": "help get lists the five targets (spellable from on-disk contributions)"
+    },
+    {
+     "ok": true,
+     "check": "handshake and on-disk contributions agree"
+    },
+    {
+     "ok": true,
+     "check": "install and load sent no request to the API"
+    },
+    {
+     "ok": true,
+     "check": "install and load performed no file read and no connection (audit has only grant decisions)"
+    },
+    {
+     "ok": true,
+     "check": "unrelated core commands keep working"
+    }
+   ],
+   "error": null,
+   "seconds": 1.41
+  },
+  {
+   "case": "R02",
+   "gates": [
+    "F-G02",
+    "F-G13"
+   ],
+   "title": "configuration validated before any I/O; deferred backends refused; errors never echo values",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "local-pvesh backend: refused with provider.unsupported"
+    },
+    {
+     "ok": true,
+     "check": "local-pvesh backend: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "local-pvesh backend: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "remote-pvesh backend: refused with provider.unsupported"
+    },
+    {
+     "ok": true,
+     "check": "remote-pvesh backend: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "remote-pvesh backend: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "missing backend: refused with type.mismatch"
+    },
+    {
+     "ok": true,
+     "check": "missing backend: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "missing backend: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "unknown key holding a secret: refused with type.unknown_field"
+    },
+    {
+     "ok": true,
+     "check": "unknown key holding a secret: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "unknown key holding a secret: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "http endpoint: refused with type.mismatch"
+    },
+    {
+     "ok": true,
+     "check": "http endpoint: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "http endpoint: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "endpoint with userinfo: refused with type.mismatch"
+    },
+    {
+     "ok": true,
+     "check": "endpoint with userinfo: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "endpoint with userinfo: no request sent"
+    },
+    {
+     "ok": true,
+     "check": "bad format: refused with type.mismatch"
+    },
+    {
+     "ok": true,
+     "check": "bad format: no value echoed"
+    },
+    {
+     "ok": true,
+     "check": "bad format: no request sent"
+    }
+   ],
+   "error": null,
+   "seconds": 1.58
+  },
+  {
+   "case": "R03",
+   "gates": [
+    "F-G02"
+   ],
+   "title": "selection: implicit single instance; ambiguity and unknown ids refused before I/O",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "single instance is used implicitly and named in every record"
+    },
+    {
+     "ok": true,
+     "check": "two instances, no --instance: resolve.ambiguous listing ids"
+    },
+    {
+     "ok": true,
+     "check": "unknown --instance refused"
+    },
+    {
+     "ok": true,
+     "check": "no request sent for ambiguity or unknown ids"
+    }
+   ],
+   "error": null,
+   "seconds": 1.4
+  },
+  {
+   "case": "R04",
+   "gates": [
+    "F-G02"
+   ],
+   "title": "two instances with the same VMID and name stay distinct (sequential grants; coexistence is blocked by O-10)",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "both instances report qemu/9100 named ono-vm-run"
+    },
+    {
+     "ok": true,
+     "check": "records stay distinct by instance (and placement)"
+    },
+    {
+     "ok": true,
+     "check": "observed: the second grant replaced the first (core C-12; O-10)"
+    }
+   ],
+   "error": null,
+   "seconds": 1.64
+  },
+  {
+   "case": "R05",
+   "gates": [
+    "F-G03"
+   ],
+   "title": "TLS: valid CA accepted; untrusted issuer, wrong name, plaintext refused with no request",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "valid chain to the instance CA: answer read"
+    },
+    {
+     "ok": true,
+     "check": "untrusted issuer refused (provider.unavailable, tls)"
+    },
+    {
+     "ok": true,
+     "check": "untrusted issuer: no HTTP request reached the server"
+    },
+    {
+     "ok": true,
+     "check": "certificate for another name refused"
+    },
+    {
+     "ok": true,
+     "check": "wrong name: no HTTP request reached the server"
+    },
+    {
+     "ok": true,
+     "check": "plaintext peer refused, no HTTP fallback"
+    },
+    {
+     "ok": true,
+     "check": "plaintext: no HTTP request was sent in the clear"
+    }
+   ],
+   "error": null,
+   "seconds": 1.99
+  },
+  {
+   "case": "R06",
+   "gates": [
+    "F-G03",
+    "F-G12"
+   ],
+   "title": "request capture: only GET, only allowlisted routes; redirect not followed; broker refuses other hosts and ports",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "every request is a GET"
+    },
+    {
+     "ok": true,
+     "check": "every path is on the allowlist (no query, no other route)"
+    },
+    {
+     "ok": true,
+     "check": "every request carries exactly the instance token"
+    },
+    {
+     "ok": true,
+     "check": "302 is reported, not followed"
+    },
+    {
+     "ok": true,
+     "check": "no request beyond the redirecting answer"
+    },
+    {
+     "ok": true,
+     "check": "other port refused by the broker (host error passed through)"
+    },
+    {
+     "ok": true,
+     "check": "other host name for the same address refused by the broker"
+    }
+   ],
+   "error": null,
+   "seconds": 3.09
+  },
+  {
+   "case": "R07",
+   "gates": [
+    "F-G04"
+   ],
+   "title": "no network grant after install; exact grant required; files limited to the configuration layout",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "after install --confirm the network permission is undecided (ask)"
+    },
+    {
+     "ok": true,
+     "check": "no network.connect allow-grant exists after install (only the default deny)"
+    },
+    {
+     "ok": true,
+     "check": "call without grant: permission.required naming the exact host and port"
+    },
+    {
+     "ok": true,
+     "check": "no request without a grant"
+    },
+    {
+     "ok": true,
+     "check": "exact host+port grant: the read succeeds"
+    },
+    {
+     "ok": true,
+     "check": "filesystem.read is scoped to exactly the three ADR-0021 paths"
+    },
+    {
+     "ok": true,
+     "check": "revoking filesystem.read stops the plugin before any request"
+    }
+   ],
+   "error": null,
+   "seconds": 1.63
+  },
+  {
+   "case": "R08",
+   "gates": [
+    "F-G04",
+    "F-G06"
+   ],
+   "title": "credentials: malformed token refused; deleted (401) and rotated tokens; no prompts; canary never leaks",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "malformed token file refused without echoing it"
+    },
+    {
+     "ok": true,
+     "check": "no request with a malformed token"
+    },
+    {
+     "ok": true,
+     "check": "a rotated token file is read fresh on the next call"
+    },
+    {
+     "ok": true,
+     "check": "deleted/invalid token: provider.authentication_failed"
+    },
+    {
+     "ok": true,
+     "check": "401 is not retried"
+    }
+   ],
+   "error": null,
+   "seconds": 1.63
+  },
+  {
+   "case": "R09",
+   "gates": [
+    "F-G05",
+    "F-G14"
+   ],
+   "title": "typed schemas, no identity, not enterable; provider text passes through as data",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "four QEMU guests"
+    },
+    {
+     "ok": true,
+     "check": "metadata fields"
+    },
+    {
+     "ok": true,
+     "check": "explicit 0 kept; missing is null"
+    },
+    {
+     "ok": true,
+     "check": "bytesize, duration and percent compare with units; null is never compared"
+    },
+    {
+     "ok": true,
+     "check": "declared field types are timestamp, bytesize, duration, percent"
+    },
+    {
+     "ok": true,
+     "check": "template flag"
+    },
+    {
+     "ok": true,
+     "check": "tags split; QEMU has no disk_used"
+    },
+    {
+     "ok": true,
+     "check": "hostile name is carried unchanged as data"
+    },
+    {
+     "ok": true,
+     "check": "LXC distinct and carries disk_used"
+    },
+    {
+     "ok": true,
+     "check": "records are values, not places (ADR-0020)"
+    },
+    {
+     "ok": true,
+     "check": "storage views per node, shared flag as bool"
+    },
+    {
+     "ok": true,
+     "check": "--node filter (exact)"
+    }
+   ],
+   "error": null,
+   "seconds": 2.16
+  },
+  {
+   "case": "R10",
+   "gates": [
+    "F-G06"
+   ],
+   "title": "error taxonomy on the real host",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "403 inventory: provider.authorization_denied"
+    },
+    {
+     "ok": true,
+     "check": "403 inventory: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "403 inventory: 2 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "404 route: provider.unsupported"
+    },
+    {
+     "ok": true,
+     "check": "404 route: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "404 route: 2 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "429 twice: provider.rate_limited"
+    },
+    {
+     "ok": true,
+     "check": "429 twice: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "429 twice: 3 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "503 twice: provider.unavailable"
+    },
+    {
+     "ok": true,
+     "check": "503 twice: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "503 twice: 3 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "bad JSON: provider.schema_violation"
+    },
+    {
+     "ok": true,
+     "check": "bad JSON: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "bad JSON: 2 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "missing data: provider.schema_violation"
+    },
+    {
+     "ok": true,
+     "check": "missing data: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "missing data: 2 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "too deep: provider.schema_violation"
+    },
+    {
+     "ok": true,
+     "check": "too deep: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "too deep: 2 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "PVE 7: provider.unsupported"
+    },
+    {
+     "ok": true,
+     "check": "PVE 7: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "PVE 7: 1 request(s) (retry rules)"
+    },
+    {
+     "ok": true,
+     "check": "all qemu rows invalid: provider.inconclusive"
+    },
+    {
+     "ok": true,
+     "check": "all qemu rows invalid: no records emitted"
+    },
+    {
+     "ok": true,
+     "check": "all qemu rows invalid: 2 request(s) (retry rules)"
+    }
+   ],
+   "error": null,
+   "seconds": 3.92
+  },
+  {
+   "case": "R11",
+   "gates": [
+    "F-G06",
+    "F-G07"
+   ],
+   "title": "partial answers, empty visibility, denied cluster status, unknown row types, freshness",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "omitted rows end the stream with provider.inconclusive"
+    },
+    {
+     "ok": true,
+     "check": "the valid row is emitted with coverage partial"
+    },
+    {
+     "ok": true,
+     "check": "ACL-filtered empty inventory is a successful empty result"
+    },
+    {
+     "ok": true,
+     "check": "denied /cluster/status: mode unknown, access denied, visible counts"
+    },
+    {
+     "ok": true,
+     "check": "each invocation reads fresh (changed answer visible)"
+    },
+    {
+     "ok": true,
+     "check": "a failed read emits no (stale) records"
+    }
+   ],
+   "error": null,
+   "seconds": 2.1
+  },
+  {
+   "case": "R12",
+   "gates": [
+    "F-G08"
+   ],
+   "title": "request budget, invocation time, memory and a 10,000-row answer on the real host",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "10,000-row answer processed"
+    },
+    {
+     "ok": true,
+     "check": "2 requests per invocation (/version + /cluster/resources), no per-guest detail"
+    },
+    {
+     "ok": true,
+     "check": "component memory within memory_max (128 MiB)"
+    },
+    {
+     "ok": true,
+     "check": "invocation within 30 s"
+    }
+   ],
+   "error": null,
+   "seconds": 5.06
+  },
+  {
+   "case": "R13",
+   "gates": [
+    "F-G09"
+   ],
+   "title": "documented examples execute (against fixtures; the lab part is separate)",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "example runs: get pve-cluster --instance lab9"
+    },
+    {
+     "ok": true,
+     "check": "example runs: get pve-vm --instance lab9 | where status == \"running\" | select vmid name node"
+    },
+    {
+     "ok": true,
+     "check": "example runs: get pve-container --instance lab9 | sort memory_used desc | take 5"
+    },
+    {
+     "ok": true,
+     "check": "example runs: get pve-storage --instance lab9 | select storage node disk_used disk_total coverage"
+    },
+    {
+     "ok": true,
+     "check": "example runs: get pve-vm --instance lab9 | to json"
+    }
+   ],
+   "error": null,
+   "seconds": 1.76
+  },
+  {
+   "case": "R14",
+   "gates": [
+    "F-G08"
+   ],
+   "title": "large valid answers: 15.4 MiB processed within memory_max; > 16 MiB refused; the package stays loaded",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "15.38 MiB answer: every row read"
+    },
+    {
+     "ok": true,
+     "check": "within memory_max"
+    },
+    {
+     "ok": true,
+     "check": "17.62 MiB answer refused cleanly; package loaded, not restarted"
+    }
+   ],
+   "error": null,
+   "seconds": 18.35
+  },
+  {
+   "case": "R15",
+   "gates": [
+    "F-G01"
+   ],
+   "title": "component failure: the session survives, unrelated commands work, the failure is reported, `load plugin` recovers",
+   "tier": "real",
+   "status": "PASS",
+   "checks": [
+    {
+     "ok": true,
+     "check": "variant manifest prepared"
+    },
+    {
+     "ok": true,
+     "check": "the session ran to the end (exit 0)"
+    },
+    {
+     "ok": true,
+     "check": "the failure is reported as the runtime's: ['[{\"name\":\"runtime.trap\"}]']"
+    },
+    {
+     "ok": true,
+     "check": "an unrelated command works after the failure"
+    },
+    {
+     "ok": true,
+     "check": "without reload the stopped instance refuses: ['[{\"name\":\"runtime.trap\"}]']"
+    },
+    {
+     "ok": true,
+     "check": "after `load plugin` the next read in the same session answers"
+    }
+   ],
+   "error": null,
+   "seconds": 2.01
+  }
+ ]
+}

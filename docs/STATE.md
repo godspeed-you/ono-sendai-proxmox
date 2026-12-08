@@ -1,20 +1,20 @@
 # State
 
-Date: 2026-12-08. Phase: **v0.1.0 specification FROZEN** (owner authorization 2026-12-07); production implementation authorized on the development baseline; public release not authorized.
+Date: 2026-12-08. Phase: **v0.1.0 integration candidate, hardened, with CI** on the release baseline core v0.9.1; specification FROZEN; public release not authorized.
 
-**Freeze:** `docs/specs/v0.1.0-foundation/SPEC.md` (sha256 `dec102eb60cea9896658fc4769bf6d7fa7aa53c046c2d8ddf8fa4659410d956d`) and `ACCEPTANCE.md` (sha256 `3e85940f42cbedf0a8cb6c4e9073cc34154ac7294a204463105532917d4ca627`) frozen at revision `4558756de95b20c1e8ac47f0fd75aeaafe4c94d3`; record and checksums in `docs/specs/v0.1.0-foundation/FREEZE.md` / `FREEZE.sha256`. v0.2.0 not frozen. No production code, product package, tag, release branch, issue or milestone exists. All acceptance gates are NOT RUN.
+**Freeze:** `docs/specs/v0.1.0-foundation/SPEC.md` (sha256 `dec102eb60cea9896658fc4769bf6d7fa7aa53c046c2d8ddf8fa4659410d956d`) and `ACCEPTANCE.md` (sha256 `3e85940f42cbedf0a8cb6c4e9073cc34154ac7294a204463105532917d4ca627`) frozen at revision `4558756de95b20c1e8ac47f0fd75aeaafe4c94d3`; record and checksums in `docs/specs/v0.1.0-foundation/FREEZE.md` / `FREEZE.sha256`; checked by every gate and CI run. v0.2.0 not frozen. No tag, release, issue or milestone exists.
 
-Implementation: **v0.1.0 integration candidate** on branch `implementation-v010` (implementation `787d492`, evidence `a6ced22`), tested on Ono v0.8.0 with local fixtures only. No live Proxmox test, no release, no tag.
+Implementation: **v0.1.0 integration candidate** on branch `implementation-v010` (code and tooling `0066952`; component sha256 `0bbe80f4…c003`, builder-independent), never merged into `main`. Tested with local fixtures, the core test host and the released Ono v0.9.1 only; no Proxmox contacted.
 
-Release baseline: **core v0.9.1 accepted** (ADR-0023). Core published v0.9.1 on 2026-12-08 as tag `v0.9.1` = `16037606`, the SDK pin. The release artifacts were verified with Sigstore and the signed provenance. The full gate passes on the released binary (implementation `2fa46a4`; evidence `docs/evidence/v0.1.0/gate-release-baseline/`). C-07 is resolved; C-12, C-15 and C-08 are unchanged.
+Release baseline: **core v0.9.1 accepted** (ADR-0023), tag `v0.9.1` = `16037606`; artifacts verified with Sigstore and signed provenance in every gate and CI run.
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| Specification | **frozen** at `4558756` | BLOCKED (core C-08) |
-| Development readiness | ready; implementation complete for the frozen scope except C-15 (connect budget) and C-12 (coexisting grants) | not ready |
-| Implementation conformance | release-baseline gates (Ono v0.9.1): F-G00, F-G07, F-G13 PASS; F-G08 FAIL (C-15); all others BLOCKED/NOT RUN (lab, contract tier, CI) — see COVERAGE | not demonstrated |
-| Integration readiness | **not ready**: lab not provisioned (all live rows BLOCKED); multi-instance real witness blocked (C-12); contract and CI tiers not run | not ready |
-| Public release readiness | **blocked**: lab/live tier, F-G08 (D-12), D-13, D-04, D-10, CI (D-14), authorization; C-07 resolved by the release baseline v0.9.1 | blocked |
+| Specification | **frozen** at `4558756` | BLOCKED (core C-08, unchanged in v0.9.1) |
+| Development readiness | **ready**; implementation complete for the frozen scope except what core blocks: C-15 (connect budget), C-12 (coexisting grants) | not ready |
+| Implementation conformance | F-G00, F-G01, F-G07, F-G11, F-G13 PASS; F-G08 FAIL (C-15); F-G02 BLOCKED (C-12, lab); lab-dependent rows BLOCKED — see COVERAGE | not demonstrated |
+| Integration readiness | **not ready**: C-12 is an integration blocker (D-13); lab not provisioned (all live rows BLOCKED). Contract and CI tiers now PASS | not ready |
+| Public release readiness | **blocked**: core C-12, C-15 (D-12), C-17 (minimum core not enforceable); lab/live tier; D-04 signing; D-10 reporting; authorization | blocked |
 
 ## Record
 
@@ -41,16 +41,18 @@ Release baseline: **core v0.9.1 accepted** (ADR-0023). Core published v0.9.1 on 
 | FREEZE-0.1 | Freeze v0.1.0 SPEC and ACCEPTANCE | **Decided 2026-12-07:** frozen at `4558756` (FREEZE.md); implementation authorized; public release not authorized |
 | SEC-TRIAGE | Core scope-enforcement findings: filing, disclosure, v0.9.0 impact, history of this repository | **Open — owner** |
 | RELEASE-BASELINE | Stable core for public release | **Closed 2026-12-08: v0.9.1** (ADR-0023); released, verified, gate PASS. v0.9.0 rejected (C-07 present) |
-| D-12 | Frozen F10 requires TCP connect ≤ 5 s enforced by the plugin; on core v0.8.0 and v0.9.1 the host's `network.connect` blocks up to 10 s (C-15) | **Open — owner:** amend F10 for this core line, or keep it and treat C-15 as release-blocking |
-| D-13 | Multi-instance use: grants for two endpoints cannot coexist on core v0.8.0 or v0.9.1 (C-12, O-10) | **Open — owner:** accept the documented sequential-grant limitation for v0.1.0 or require a core fix before release |
-| D-14 | CI workflow (F-G11 CI tier): pinned-action GitHub workflow running the gate | **Open — owner** authorization to add and run it |
+| D-12 | Frozen F10 requires TCP connect ≤ 5 s enforced by the plugin; on core v0.8.0 and v0.9.1 the host's `network.connect` blocks ≥ 10 s (C-15) | **Decided 2026-12-08:** keep the 5 s budget; C-15 is a public-release blocker; F10 and F-G08 are not relaxed (draft D-C15) |
+| D-13 | Multi-instance use: grants for two endpoints cannot coexist on core v0.8.0 or v0.9.1 (C-12, O-10) | **Decided 2026-12-08:** the multi-instance requirement stays; C-12 is an integration and release blocker; sequential re-authorization is a documented limitation, not a replacement (draft D-C12) |
+| D-14 | CI workflow (F-G11 CI tier): pinned-action GitHub workflow running the gate | **Decided and done 2026-12-08:** `.github/workflows/ci.yml`; runs 48163571668 and 48165634029 success |
+| C-17 | Minimum core release cannot be enforced by a KUANG/11 package (no supported mechanism; older hosts and downgrades run it) | **Release blocker** (draft D-C17); core owner to decide the mechanism |
+| SANITIZE | Personal path in historical feasibility evidence | **Done 2026-12-08:** `5b500c8` on `main` (pushed), merged into `implementation-v010` (`b653468`); history not rewritten — the original remains in Git history (`docs/evidence/README.md`) |
 | LAB | Provision the PVE 8.x/9.x lab (TEST-LAB) | **Open — owner** |
 
 ## Next
 
-1. Owner: decide D-12 and D-13; authorize D-14 (CI); provision the lab (TEST-LAB) and record versions.
-2. Run the live tier (F-G10 and the live parts of F-G02–F-G06, F-G09, F-G14) in the lab; run the contract tier with core's test host (F-G01, F-G03, F-G04).
-3. Owner: decide whether the minimum Ono 0.9.1 stays documentation-only (the manifest cannot exclude older hosts, ADR-0023) or needs a core mechanism.
+1. Owner/core: decide whether to file the drafts in `docs/core-requests/` (D-C12, D-C15, D-C16, D-C17, D-C18); public release needs core releases resolving C-12, C-15 and C-17.
+2. Owner: provision the lab (TEST-LAB §1–§5: topology, resources, network/TLS, accounts and tokens, objects) and record versions; then run the live tier (F-G10 and the live parts of F-G02–F-G06, F-G09, F-G14).
+3. After a core release with the fixes: new ADR for the baseline, re-run the gate set and CI (F-G12).
 4. Release only after F-G15 (D-04 signing, D-10 reporting, explicit authorization). v0.2.0 waits for C-08.
 
 ## Evidence
@@ -65,4 +67,5 @@ Release baseline: **core v0.9.1 accepted** (ADR-0023). Core published v0.9.1 on 
 | Gate, development baseline | `a6ced22` (impl `787d492`) | `ONO=… KUANG_SIGN=… scripts/gate.sh` | all 10 stages PASS; gate matrix in COVERAGE | `evidence/v0.1.0/gate-dev-baseline/` |
 | Gate, release baseline (Ono v0.9.1) | `2fa46a4` | `cargo clean`; `ONO=<v0.9.1 deb>/usr/bin/ono KUANG_SIGN=… scripts/gate.sh` | all 10 stages PASS (42 native, 13/13 real, 6/6 signing); core artifacts verified (O-07) | `evidence/v0.1.0/gate-release-baseline/` |
 | Phase A on v0.9.1 | `2fa46a4` | `tests/real/phase_a_o12.py`, `phase_a_o10.py`, `phase_a_o10_jit.py <ono> run a` | O-12 PASS; O-10 negative (C-12 unchanged) | `evidence/v0.1.0/phase-a-release-baseline/` |
-| Acceptance gates F-G00–F-G15 | — | — | release baseline: F-G00, F-G07, F-G13 PASS; F-G08 FAIL; rest BLOCKED/NOT RUN | `evidence/v0.1.0/README.md` |
+| Contract tier, hardening, R14/R15, C-17 probe, CI | `0066952` | `cargo clean`; `scripts/gate.sh docs/evidence/v0.1.0/gate-ci-candidate`; CI runs 48163571668 (`b653468`), 48165634029 (`0066952`) | all 15 stages + sanitization PASS (53 native, 15/15 real, 6/6 signing, 8/8 contract); CI all jobs success; component identical local/CI | `evidence/v0.1.0/gate-ci-candidate/`, `evidence/v0.1.0/ci-run-48165634029/` |
+| Acceptance gates F-G00–F-G15 | `0066952` | — | F-G00, F-G01, F-G07, F-G11, F-G13 PASS; F-G08 FAIL; rest BLOCKED | `evidence/v0.1.0/README.md` |

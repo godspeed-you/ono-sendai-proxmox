@@ -1,0 +1,50 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.195
+ },
+ {
+  "label": "grant localhost:34915",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=34915 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"34915\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.033
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0201 type.mismatch instance `lab9`: token file: token file contains whitespace, a control character or an unexpected separator\n",
+  "seconds": 0.057
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | count | to json",
+  "exit": 0,
+  "stdout": "[4]\n",
+  "stderr": "",
+  "seconds": 0.097
+ },
+ {
+  "label": "grant localhost:49673",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=49673 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"49673\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.03
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance lab9 | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0405 provider.authentication_failed instance `lab9`: GET /version: authentication failed (HTTP 401); not retried\n",
+  "seconds": 0.082
+ }
+]

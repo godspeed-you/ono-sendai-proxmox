@@ -1,0 +1,4 @@
+stage	status	exit	seconds
+build	PASS	0	36
+repro	PASS	0	62
+evidence-sanitized	PASS	0	0

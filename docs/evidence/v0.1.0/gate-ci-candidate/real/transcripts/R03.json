@@ -1,0 +1,42 @@
+[
+ {
+  "label": "install",
+  "script": "install plugin path:~/git/ono-sendai-proxmox/dist/proxmox --confirm | select status | to json",
+  "exit": 0,
+  "stdout": "[{\"status\":\"success\"}]\n",
+  "stderr": "",
+  "seconds": 1.093
+ },
+ {
+  "label": "grant localhost:43869",
+  "script": "grant capability network.connect --plugin io.github.godspeed-you.proxmox --scope hosts=localhost --scope ports=43869 --duration always | select capability scope | to json",
+  "exit": 0,
+  "stdout": "[{\"capability\":\"network.connect\",\"scope\":{\"hosts\":[\"localhost\"],\"ports\":[\"43869\"]}}]\n",
+  "stderr": "",
+  "seconds": 0.031
+ },
+ {
+  "label": null,
+  "script": "get pve-vm | select instance | to json",
+  "exit": 0,
+  "stdout": "[{\"instance\":\"lab9\"},{\"instance\":\"lab9\"},{\"instance\":\"lab9\"},{\"instance\":\"lab9\"}]\n",
+  "stderr": "",
+  "seconds": 0.114
+ },
+ {
+  "label": null,
+  "script": "get pve-vm | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0103 resolve.ambiguous several Proxmox instances are configured; choose one with --instance (lab9, lab8)\n",
+  "seconds": 0.052
+ },
+ {
+  "label": null,
+  "script": "get pve-vm --instance nope | to json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ono: error: Ono-Sendai-E0102 resolve.target_not_found no configured Proxmox instance has this id (configured: lab9, lab8)\n",
+  "seconds": 0.05
+ }
+]
