@@ -59,7 +59,11 @@ repro() {
   b=$(sha256sum "$scratch/b/wasm32-wasip2/release/proxmox.wasm" | cut -d' ' -f1)
   rm -rf "$scratch"
   printf 'dist %s\nclean-a %s\nclean-b %s\n' "$want" "$a" "$b"
-  [ "$a" = "$b" ] && [ "$a" = "$want" ]
+  # Builder independence: no absolute builder path may be embedded (scripts/env.sh remaps them).
+  local leaked
+  leaked=$(grep -a -o -E "($HOME|$(cd .. && pwd)|/home/[a-z_][a-z0-9_-]*|/Users/[^/]+)/" dist/proxmox/runtime/proxmox.wasm | sort -u | wc -l)
+  printf 'embedded builder paths: %s\n' "$leaked"
+  [ "$a" = "$b" ] && [ "$a" = "$want" ] && [ "$leaked" = 0 ]
 }
 
 # The C-17 probe needs the older, affected releases, verified the same way as the baseline.
