@@ -51,6 +51,7 @@ def case(cid, gates, title):
                 RESULTS[-1]["status"] = "FAIL"
                 RESULTS[-1]["checks"].append({"ok": False, "check": f"canary leaked: {leaked}"})
             lab.close()
+        run.cid = cid
         CASES.append(run)
         return fn
     return wrap
@@ -353,8 +354,69 @@ def _(lab, check):
         check(code == 0 and err.strip() == "" and out.strip(), f"example runs: {example}")
 
 
+# --- hardening on the real host (F-G01, F-G08) --------------------------------------------------
+@case("R14", ["F-G08"], "large valid answers: 15.4 MiB processed within memory_max; > 16 MiB refused; the package stays loaded")
+def _(lab, check):
+    rows = [{"type": "qemu", "vmid": 100000 + i, "node": "n1", "name": "guest-%06d" % i, "status": "running", "maxmem": 1048576,
+             "mem": 1024, "cpu": 0.01, "maxcpu": 1, "tags": "a;b;c"} for i in range(96000)]
+    body = json.dumps({"data": rows})
+    big = dict(V9, **{"/api2/json/cluster/resources": {"body": body}})
+    port = setup(lab, scenario=big)
+    code, out, err = lab.ono(f'load plugin {PLUGIN}; get pve-vm --instance lab9 | count | to json; get plugin | where id == "{PLUGIN}" | select state memory restart_count | to json', timeout=300)
+    m = re.search(r'"memory":(\d+)', out)
+    RESULTS_MEASURE["answer_15_38_mib_memory_bytes"] = int(m.group(1)) if m else None
+    check(code == 0 and "[96000]" in out, f"{len(body) / 1048576:.2f} MiB answer: every row read")
+    check(m and int(m.group(1)) <= 128 * 1024 * 1024, "within memory_max")
+    over = json.dumps({"data": rows + rows[:14000]})
+    lab.servers[-1].kill()
+    port2 = lab.serve({"routes": dict(V9, **{"/api2/json/cluster/resources": {"body": over}})})
+    lab.write_config(HEAD + lab.instance("lab9", "localhost", port2))
+    lab.grant_network("localhost", port2)
+    code, out, err = lab.ono(f'load plugin {PLUGIN}; try {{ get pve-vm --instance lab9 | count | to json }} catch e {{ $e | select name message | to json }}; get plugin | where id == "{PLUGIN}" | select state restart_count | to json', timeout=300)
+    check("exceeds 16 MiB" in out and '"state":"loaded"' in out and '"restart_count":0' in out,
+          f"{len(over) / 1048576:.2f} MiB answer refused cleanly; package loaded, not restarted")
+
+
+@case("R15", ["F-G01"], "component failure: the session survives, unrelated commands work, the failure is reported, `load plugin` recovers")
+def _(lab, check):
+    # A copy of the package whose manifest lowers memory_max to 16 MiB (unsigned path install, test
+    # only): a valid 12 MiB answer then exceeds the component's ceiling inside the runtime.
+    import shutil, tempfile
+    variant = Path(tempfile.mkdtemp(prefix="ono-proxmox-r15.", dir=lab.work))
+    shutil.copytree(PACKAGE_DIR, variant / "proxmox")
+    manifest = variant / "proxmox" / "manifest.yaml"
+    text = manifest.read_text()
+    check("memory_max: 128MiB" in text, "variant manifest prepared")
+    manifest.write_text(text.replace("memory_max: 128MiB", "memory_max: 16MiB"))
+    port = lab.serve({"routes": dict(V9, **{"/api2/json/cluster/resources": {"status": 200, "big": 12000000}})})
+    small = lab.serve({"routes": V9})
+    lab.write_config(HEAD + lab.instance("big", "localhost", port) + lab.instance("lab9", "localhost", small))
+    lab.ono(f"install plugin path:{variant / 'proxmox'} --confirm | select status | to json", label="install variant")
+    lab.grant_network("localhost", port)
+    read = 'try { get pve-cluster --instance lab9 | count | to json } catch e { $e | select name | to json }'
+    script = (f'load plugin {PLUGIN}; '
+              f'try {{ get pve-storage --instance big | count | to json }} catch e {{ $e | select name | to json }}; '
+              f'get process | take 1 | count | to json; '
+              f'grant capability network.connect --plugin {PLUGIN} --scope hosts=localhost --scope ports={small} --duration session | count | to json; '
+              f'{read}; '
+              f'load plugin {PLUGIN}; '
+              f'{read}')
+    code, out, err = lab.ono(script, timeout=300)
+    lines = [l for l in out.splitlines() if l.startswith("[")]
+    check(code == 0, f"the session ran to the end (exit {code})")
+    check(lines and ("runtime.trap" in lines[0] or "runtime.memory_limit" in lines[0]), f"the failure is reported as the runtime's: {lines[:1]}")
+    check(len(lines) > 1 and lines[1] == "[1]", "an unrelated command works after the failure")
+    # Core v0.9.1 does not restart the stopped instance (lifecycle: restart MAY, C-18): the next
+    # read reports the recorded failure instead of hanging or answering stale data.
+    check(len(lines) > 3 and "runtime." in lines[3], f"without reload the stopped instance refuses: {lines[3:4]}")
+    check(len(lines) > 4 and lines[4] == "[1]", "after `load plugin` the next read in the same session answers")
+
+
+# REAL_CASES=R14,R15 runs a subset (development only; the gate runs every case).
+ONLY = [c for c in __import__("os").environ.get("REAL_CASES", "").split(",") if c]
 for run in CASES:
-    run()
+    if not ONLY or run.cid in ONLY:
+        run()
 summary = {"ono": ONO.split("/")[-1], "package": str(PACKAGE_DIR.name), "measurements": RESULTS_MEASURE, "cases": RESULTS}
 (EVIDENCE / "results.json").write_text(json.dumps(summary, indent=1))
 for r in RESULTS:
