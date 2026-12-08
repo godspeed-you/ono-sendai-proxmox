@@ -525,3 +525,29 @@ fn ca_files_without_certificates_are_refused() {
         client_config(b"-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n").is_err()
     );
 }
+
+#[test]
+fn an_error_body_that_echoes_the_token_never_reaches_the_error() {
+    // A hostile or misconfigured endpoint that reflects the request (and so the secret) into
+    // its error page: the classified error carries no body text.
+    let p = pki();
+    let secret = TOKEN.split('=').nth(1).unwrap().trim();
+    for status in [
+        "401 Unauthorized",
+        "403 Forbidden",
+        "500 Internal Server Error",
+        "400 Bad Request",
+    ] {
+        let echo = format!("Authorization: PVEAPIToken={}", TOKEN.trim());
+        let server = tls_server(
+            p.leaf.clone(),
+            vec![reply(status, "", &echo), reply(status, "", &echo)],
+        );
+        let mut b = backend(server.port, &p.ca_pem, Limits::default());
+        let error = b.read(Route::Version).unwrap_err();
+        assert!(
+            !format!("{error:?}").contains(secret),
+            "{status}: {error:?}"
+        );
+    }
+}
